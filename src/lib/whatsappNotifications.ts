@@ -178,6 +178,7 @@ export async function notifyOrderWhatsAppEvent(
   eventType:
     | "NEW_QUOTE"
     | "FREIGHT_QUOTED"
+    | "QUOTE_APPROVED"
     | "NEW_ORDER"
     | "ACKNOWLEDGED"
     | "PREPARING"
@@ -257,19 +258,7 @@ export async function notifyOrderWhatsAppEvent(
           `👉 Ingresa a https://app.ikalchukum.com/cotizaciones para revisarla y aprobarla.`;
       loggedTeamMsg = msg;
 
-      if (isMiami && isPendingFreight) {
-        if (config.winerPhone) {
-          targets.push({ target: config.winerPhone, text: msg });
-          recipientLabels.push(`Winer (${config.winerPhone})`);
-        }
-        if (config.miamiGroupJid) {
-          targets.push({ target: config.miamiGroupJid, text: msg });
-          recipientLabels.push(`Grupo Miami (${config.miamiGroupName || "Oficina Miami"})`);
-        } else if (config.miamiGroupName) {
-          targets.push({ target: `GROUP_NAME:${config.miamiGroupName}`, text: msg });
-          recipientLabels.push(`Grupo Miami (${config.miamiGroupName})`);
-        }
-      }
+      // Las cotizaciones sin aprobar (NEW_QUOTE) solo se envían a los Socios (nunca al grupo de Miami)
       if (config.ownerPhone1) {
         targets.push({ target: config.ownerPhone1, text: msg });
         recipientLabels.push(`Socio 1 (${config.ownerPhone1})`);
@@ -304,6 +293,47 @@ export async function notifyOrderWhatsAppEvent(
         `\n👉 Ingresa a https://app.ikalchukum.com/cotizaciones para aprobar la cotización y enviarla al cliente.`;
       loggedTeamMsg = msg;
 
+      if (config.ownerPhone1) {
+        targets.push({ target: config.ownerPhone1, text: msg });
+        recipientLabels.push(`Socio 1 (${config.ownerPhone1})`);
+      }
+      if (config.ownerPhone2) {
+        targets.push({ target: config.ownerPhone2, text: msg });
+        recipientLabels.push(`Socio 2 (${config.ownerPhone2})`);
+      }
+    } else if (eventType === "QUOTE_APPROVED") {
+      const totalFormatted =
+        typeof orderData.total === "number"
+          ? `$${orderData.total.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${
+              orderData.currency || (isMiami ? "USD" : "MXN")
+            }`
+          : "";
+
+      const msg =
+        `✅ *COTIZACIÓN APROBADA • IKAL CHUKUM*\n\n` +
+        `• *Folio:* ${orderData.quoteNumber}\n` +
+        `• *Cliente:* ${orderData.clientName}\n` +
+        (orderData.clientAddress ? `• *Destino:* ${orderData.clientAddress}\n` : "") +
+        `• *Bodega:* ${orderData.warehouseName}\n` +
+        `• *Modalidad:* ${deliveryLabel}\n` +
+        (orderData.itemsSummary ? `• *Material:* ${orderData.itemsSummary}\n` : "") +
+        (totalFormatted ? `• *Total Aprobado:* ${totalFormatted}\n` : "") +
+        `\n👉 Cotización aprobada y lista en https://app.ikalchukum.com/cotizaciones.`;
+      loggedTeamMsg = msg;
+
+      if (isMiami) {
+        if (config.winerPhone) {
+          targets.push({ target: config.winerPhone, text: msg });
+          recipientLabels.push(`Winer (${config.winerPhone})`);
+        }
+        if (config.miamiGroupJid) {
+          targets.push({ target: config.miamiGroupJid, text: msg });
+          recipientLabels.push(`Grupo Miami (${config.miamiGroupName || "Oficina Miami"})`);
+        } else if (config.miamiGroupName) {
+          targets.push({ target: `GROUP_NAME:${config.miamiGroupName}`, text: msg });
+          recipientLabels.push(`Grupo Miami (${config.miamiGroupName})`);
+        }
+      }
       if (config.ownerPhone1) {
         targets.push({ target: config.ownerPhone1, text: msg });
         recipientLabels.push(`Socio 1 (${config.ownerPhone1})`);

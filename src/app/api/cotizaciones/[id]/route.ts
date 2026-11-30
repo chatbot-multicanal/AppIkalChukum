@@ -29,6 +29,7 @@ export async function PATCH(
       where: { id },
       include: {
         client: true,
+        warehouse: true,
         items: {
           include: { product: true }
         }
@@ -117,6 +118,34 @@ export async function PATCH(
       }
     });
 
+    // Si la cotización pasa a APPROVED, notificar por WhatsApp al grupo de Miami, Winer y Socios
+    if (status === "APPROVED") {
+      const itemsSummary = quote.items
+        .map((i) => `${i.quantity}x ${i.product.name}`)
+        .join(", ");
+      const clientAddressParts = [
+        quote.client?.address,
+        quote.client?.city,
+        quote.client?.state,
+        quote.client?.zip ? `CP ${quote.client.zip}` : null,
+        quote.client?.country,
+      ].filter(Boolean);
+
+      await notifyOrderWhatsAppEvent("QUOTE_APPROVED", {
+        quoteNumber: quote.quoteNumber,
+        clientName: quote.client?.name || "Cliente",
+        clientPhone: quote.client?.phone || null,
+        clientAddress: clientAddressParts.length > 0 ? clientAddressParts.join(", ") : null,
+        warehouseName: quote.warehouse?.name || (quote.currency === "USD" ? "Bodega Miami" : "Bodega Mérida"),
+        deliveryMethod: quote.deliveryMethod,
+        total: quote.total,
+        currency: quote.currency,
+        itemsSummary,
+      }).catch((err) => {
+        console.error("Error enviando aviso WhatsApp QUOTE_APPROVED:", err);
+      });
+    }
+
     // Si la cotización pasa a APPROVED o SENT y el cliente tiene teléfono, enviar el PDF por WhatsApp vía ManyChat
     if ((status === "APPROVED" || status === "SENT") && quote.client?.phone) {
       import("@/lib/manychat").then((mc) => {
@@ -148,6 +177,7 @@ export async function GET(
       where: { id },
       include: {
         client: true,
+        warehouse: true,
         items: {
           include: { product: true }
         }

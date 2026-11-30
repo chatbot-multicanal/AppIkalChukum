@@ -1433,6 +1433,11 @@ export default function SofiaMonitorPage() {
                       color: "#a3e635",
                       bg: "rgba(163, 230, 53, 0.16)",
                     },
+                    QUOTE_APPROVED: {
+                      label: "✅ Cotización Aprobada",
+                      color: "#10b981",
+                      bg: "rgba(16, 185, 129, 0.16)",
+                    },
                     NEW_ORDER: {
                       label: "📦 Nuevo Pedido por Surtir",
                       color: "#fbbf24",
