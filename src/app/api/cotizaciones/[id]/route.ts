@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { notifyOrderWhatsAppEvent } from "@/lib/whatsappNotifications";
 
 // PATCH /api/cotizaciones/[id] - Actualizar estado de una cotización
 export async function PATCH(
@@ -178,8 +179,15 @@ export async function PUT(
       return NextResponse.json({ error: "Una cotización debe tener al menos 1 producto" }, { status: 400 });
     }
 
-    const client = await db.client.findUnique({ where: { id: clientId } });
-    const warehouse = await db.warehouse.findUnique({ where: { id: warehouseId } });
+    const [existingQuote, client, warehouse] = await Promise.all([
+      db.quote.findUnique({ where: { id } }),
+      db.client.findUnique({ where: { id: clientId } }),
+      db.warehouse.findUnique({ where: { id: warehouseId } }),
+    ]);
+
+    if (!existingQuote) {
+      return NextResponse.json({ error: "Cotización no encontrada" }, { status: 404 });
+    }
 
     if (!client || !warehouse) {
       return NextResponse.json({ error: "Cliente o Bodega no encontrados" }, { status: 400 });
@@ -188,6 +196,7 @@ export async function PUT(
     // 1. Calcular montos
     let subtotal = 0;
     const quoteItemsData: { productId: string; quantity: number; unitPrice: number; total: number; }[] = [];
+    const itemLabels: string[] = [];
 
     for (const item of items) {
       const product = await db.product.findUnique({ where: { id: item.productId } });
@@ -204,6 +213,7 @@ export async function PUT(
         unitPrice: item.unitPrice,
         total: itemTotal
       });
+      itemLabels.push(`${item.quantity}x ${product.name}`);
     }
 
     const discount = parseFloat(discVal || 0) || 0;
@@ -268,6 +278,59 @@ export async function PUT(
         details: JSON.stringify({ message: "Cotización editada y actualizada" })
       }
     });
+
+    // Si acaba de cotizarse el flete o si se acaba de marcar como flete pendiente para bodega, notificar por WhatsApp
+    const prevWasPendingWithoutFreight =
+      existingQuote.shippingQuoteStatus === "PENDING_MIAMI" &&
+      (existingQuote.shippingCost || 0) === 0;
+    const nowHasFreightQuoted =
+      shippingQuoteStatus === "QUOTED" ||
+      (shippingQuoteStatus === "PENDING_MIAMI" && shippingCost > 0);
+    const nowBecamePendingFreight =
+      existingQuote.shippingQuoteStatus !== "PENDING_MIAMI" &&
+      shippingQuoteStatus === "PENDING_MIAMI" &&
+      shippingCost === 0;
+
+    if (prevWasPendingWithoutFreight && nowHasFreightQuoted) {
+      await notifyOrderWhatsAppEvent("FREIGHT_QUOTED", {
+        quoteNumber: updatedQuote.quoteNumber,
+        clientName: client.name,
+        clientPhone: client.phone || null,
+        warehouseName: warehouse.name,
+        deliveryMethod: deliveryMethod || "ENVIO",
+        shippingQuoteStatus: shippingQuoteStatus || "QUOTED",
+        shippingCost,
+        shippingOptions: shippingOptions || null,
+        total,
+        currency,
+        itemsSummary: itemLabels.join(", "),
+      }).catch((err) => {
+        console.error("Error enviando aviso WhatsApp FREIGHT_QUOTED:", err);
+      });
+    } else if (nowBecamePendingFreight) {
+      const clientAddressParts = [
+        client.address,
+        client.city,
+        client.state,
+        client.zip ? `CP ${client.zip}` : null,
+        client.country,
+      ].filter(Boolean);
+      await notifyOrderWhatsAppEvent("NEW_QUOTE", {
+        quoteNumber: updatedQuote.quoteNumber,
+        clientName: client.name,
+        clientPhone: client.phone || null,
+        clientAddress: clientAddressParts.length > 0 ? clientAddressParts.join(", ") : null,
+        warehouseName: warehouse.name,
+        deliveryMethod: deliveryMethod || "ENVIO",
+        shippingQuoteStatus: "PENDING_MIAMI",
+        shippingCost: 0,
+        total,
+        currency,
+        itemsSummary: itemLabels.join(", "),
+      }).catch((err) => {
+        console.error("Error enviando aviso WhatsApp NEW_QUOTE (edición):", err);
+      });
+    }
 
     return NextResponse.json({ success: true, quote: updatedQuote });
   } catch (error: any) {

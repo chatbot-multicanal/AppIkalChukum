@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
+import { notifyOrderWhatsAppEvent } from "@/lib/whatsappNotifications";
 
 // POST /api/cotizaciones - Crear una nueva cotización
 export async function POST(request: Request) {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
     // 2. Calcular montos
     let subtotal = 0;
     const quoteItemsData: { productId: string; quantity: number; unitPrice: number; total: number; }[] = [];
+    const itemLabels: string[] = [];
 
     for (const item of items) {
       const product = await db.product.findUnique({ where: { id: item.productId } });
@@ -52,6 +54,7 @@ export async function POST(request: Request) {
         unitPrice: item.unitPrice,
         total: itemTotal
       });
+      itemLabels.push(`${item.quantity}x ${product.name}`);
     }
 
     const discount = parseFloat(discVal || 0) || 0;
@@ -119,6 +122,31 @@ export async function POST(request: Request) {
         action: "CREATE",
         details: JSON.stringify({ message: "Cotización creada como pendiente de aprobación", quoteNumber })
       }
+    });
+
+    // Enviar aviso de WhatsApp vía Sofía (a Socios, y si tiene Flete Pendiente en Miami también a Winer y Grupo Miami)
+    const clientAddressParts = [
+      client.address,
+      client.city,
+      client.state,
+      client.zip ? `CP ${client.zip}` : null,
+      client.country,
+    ].filter(Boolean);
+
+    await notifyOrderWhatsAppEvent("NEW_QUOTE", {
+      quoteNumber,
+      clientName: client.name,
+      clientPhone: client.phone || null,
+      clientAddress: clientAddressParts.length > 0 ? clientAddressParts.join(", ") : null,
+      warehouseName: warehouse.name,
+      deliveryMethod: deliveryMethod || "ENVIO",
+      shippingQuoteStatus: shippingQuoteStatus || "NONE",
+      shippingCost,
+      total,
+      currency,
+      itemsSummary: itemLabels.join(", "),
+    }).catch((err) => {
+      console.error("Error enviando aviso WhatsApp NEW_QUOTE:", err);
     });
 
     return NextResponse.json({ success: true, quote });

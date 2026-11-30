@@ -1,5 +1,4 @@
 import { db } from "@/lib/db";
-import { ensureCloudWhatsAppEngine, processCloudOutboundQueue } from "@/lib/whatsappCloudEngine";
 
 export interface WaNotificationConfig {
   winerPhone: string;
@@ -163,6 +162,9 @@ export async function enqueueWhatsAppMessages(
       const parsed = statusRow?.value ? JSON.parse(statusRow.value) : null;
       const ageMs = parsed?.updatedAt ? Date.now() - new Date(parsed.updatedAt).getTime() : 999999;
       if (ageMs > 10000 || parsed?.mode === "cloud") {
+        const { ensureCloudWhatsAppEngine, processCloudOutboundQueue } = await import(
+          "@/lib/whatsappCloudEngine"
+        );
         await ensureCloudWhatsAppEngine(6500);
         await processCloudOutboundQueue();
       }
@@ -173,14 +175,25 @@ export async function enqueueWhatsAppMessages(
 }
 
 export async function notifyOrderWhatsAppEvent(
-  eventType: "NEW_ORDER" | "ACKNOWLEDGED" | "PREPARING" | "SHIPPED" | "DELIVERED",
+  eventType:
+    | "NEW_QUOTE"
+    | "FREIGHT_QUOTED"
+    | "NEW_ORDER"
+    | "ACKNOWLEDGED"
+    | "PREPARING"
+    | "SHIPPED"
+    | "DELIVERED",
   orderData: {
     quoteNumber: string;
     clientName: string;
     clientPhone?: string | null;
+    clientAddress?: string | null;
     warehouseName: string;
     warehouseAddress?: string | null;
     deliveryMethod?: string;
+    shippingQuoteStatus?: string | null;
+    shippingCost?: number | null;
+    shippingOptions?: string | null;
     scheduledDeliveryAt?: Date | string | null;
     trackingNumber?: string | null;
     shippingCarrier?: string | null;
@@ -210,7 +223,96 @@ export async function notifyOrderWhatsAppEvent(
         })
       : null;
 
-    if (eventType === "NEW_ORDER" && config.notifyOnNewOrder) {
+    if (eventType === "NEW_QUOTE") {
+      const isPendingFreight =
+        orderData.shippingQuoteStatus === "PENDING_MIAMI" &&
+        (orderData.shippingCost || 0) === 0;
+      const totalFormatted =
+        typeof orderData.total === "number"
+          ? `$${orderData.total.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${
+              orderData.currency || (isMiami ? "USD" : "MXN")
+            }`
+          : "";
+
+      const msg = isPendingFreight
+        ? `📄 *NUEVA COTIZACIÓN • FLETE PENDIENTE DE BODEGA • IKAL CHUKUM*\n\n` +
+          `• *Folio:* ${orderData.quoteNumber}\n` +
+          `• *Cliente:* ${orderData.clientName}\n` +
+          (orderData.clientAddress ? `• *Destino:* ${orderData.clientAddress}\n` : "") +
+          `• *Bodega:* ${orderData.warehouseName}\n` +
+          `• *Modalidad:* ${deliveryLabel} (📦 Cotizar con Bodega)\n` +
+          (orderData.itemsSummary ? `• *Material:* ${orderData.itemsSummary}\n` : "") +
+          (totalFormatted ? `• *Subtotal Productos:* ${totalFormatted}\n` : "") +
+          `• *Estado:* ⏳ Flete Pendiente + Pendiente Aprobación\n\n` +
+          `👉 Por favor ingresa a https://app.ikalchukum.com/cotizaciones para agregar el costo de envío ("Agregar Costo Envío") y aprobar la cotización.`
+        : `📄 *NUEVA COTIZACIÓN PENDIENTE DE APROBACIÓN • IKAL CHUKUM*\n\n` +
+          `• *Folio:* ${orderData.quoteNumber}\n` +
+          `• *Cliente:* ${orderData.clientName}\n` +
+          (orderData.clientAddress ? `• *Destino:* ${orderData.clientAddress}\n` : "") +
+          `• *Bodega:* ${orderData.warehouseName}\n` +
+          `• *Modalidad:* ${deliveryLabel}\n` +
+          (orderData.itemsSummary ? `• *Material:* ${orderData.itemsSummary}\n` : "") +
+          (totalFormatted ? `• *Total:* ${totalFormatted}\n` : "") +
+          `• *Estado:* Pendiente Aprobación\n\n` +
+          `👉 Ingresa a https://app.ikalchukum.com/cotizaciones para revisarla y aprobarla.`;
+      loggedTeamMsg = msg;
+
+      if (isMiami && isPendingFreight) {
+        if (config.winerPhone) {
+          targets.push({ target: config.winerPhone, text: msg });
+          recipientLabels.push(`Winer (${config.winerPhone})`);
+        }
+        if (config.miamiGroupJid) {
+          targets.push({ target: config.miamiGroupJid, text: msg });
+          recipientLabels.push(`Grupo Miami (${config.miamiGroupName || "Oficina Miami"})`);
+        } else if (config.miamiGroupName) {
+          targets.push({ target: `GROUP_NAME:${config.miamiGroupName}`, text: msg });
+          recipientLabels.push(`Grupo Miami (${config.miamiGroupName})`);
+        }
+      }
+      if (config.ownerPhone1) {
+        targets.push({ target: config.ownerPhone1, text: msg });
+        recipientLabels.push(`Socio 1 (${config.ownerPhone1})`);
+      }
+      if (config.ownerPhone2) {
+        targets.push({ target: config.ownerPhone2, text: msg });
+        recipientLabels.push(`Socio 2 (${config.ownerPhone2})`);
+      }
+    } else if (eventType === "FREIGHT_QUOTED") {
+      const totalFormatted =
+        typeof orderData.total === "number"
+          ? `$${orderData.total.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${
+              orderData.currency || (isMiami ? "USD" : "MXN")
+            }`
+          : "";
+      const shipFormatted =
+        typeof orderData.shippingCost === "number"
+          ? `$${orderData.shippingCost.toLocaleString("en-US", { minimumFractionDigits: 2 })} ${
+              orderData.currency || (isMiami ? "USD" : "MXN")
+            }`
+          : "";
+
+      const msg =
+        `🚚 *FLETE COTIZADO POR BODEGA • LISTO PARA APROBAR • IKAL CHUKUM*\n\n` +
+        `• *Folio:* ${orderData.quoteNumber}\n` +
+        `• *Cliente:* ${orderData.clientName}\n` +
+        `• *Bodega:* ${orderData.warehouseName}\n` +
+        (orderData.itemsSummary ? `• *Material:* ${orderData.itemsSummary}\n` : "") +
+        (shipFormatted ? `• *Costo de Envío:* ${shipFormatted}\n` : "") +
+        (orderData.shippingOptions ? `• *Opciones de Tarifas:* ${orderData.shippingOptions}\n` : "") +
+        (totalFormatted ? `• *Nuevo Total:* ${totalFormatted}\n` : "") +
+        `\n👉 Ingresa a https://app.ikalchukum.com/cotizaciones para aprobar la cotización y enviarla al cliente.`;
+      loggedTeamMsg = msg;
+
+      if (config.ownerPhone1) {
+        targets.push({ target: config.ownerPhone1, text: msg });
+        recipientLabels.push(`Socio 1 (${config.ownerPhone1})`);
+      }
+      if (config.ownerPhone2) {
+        targets.push({ target: config.ownerPhone2, text: msg });
+        recipientLabels.push(`Socio 2 (${config.ownerPhone2})`);
+      }
+    } else if (eventType === "NEW_ORDER" && config.notifyOnNewOrder) {
       const msg =
         `📦 *NUEVO PEDIDO POR SURTIR • IKAL CHUKUM*\n\n` +
         `• *Folio:* ${orderData.quoteNumber}\n` +

@@ -1423,6 +1423,16 @@ export default function SofiaMonitorPage() {
               <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                 {orderAlerts.map((alertItem) => {
                   const badgeMap: Record<string, { label: string; color: string; bg: string }> = {
+                    NEW_QUOTE: {
+                      label: "📄 Nueva Cotización / Flete por Cotizar",
+                      color: "#fb923c",
+                      bg: "rgba(251, 146, 60, 0.16)",
+                    },
+                    FREIGHT_QUOTED: {
+                      label: "🚚 Flete Cotizado por Bodega",
+                      color: "#a3e635",
+                      bg: "rgba(163, 230, 53, 0.16)",
+                    },
                     NEW_ORDER: {
                       label: "📦 Nuevo Pedido por Surtir",
                       color: "#fbbf24",

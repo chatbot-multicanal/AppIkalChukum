@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { sendEmail } from "@/lib/mail";
-import { isChatPaused } from "@/lib/whatsappNotifications";
+import { isChatPaused, notifyOrderWhatsAppEvent } from "@/lib/whatsappNotifications";
 
 const SOFIA_SYSTEM_PROMPT = `
 # LA BIBLIA DE SOFÍA
@@ -695,6 +695,29 @@ export async function POST(request: Request) {
             });
 
             sofiaAlertaAdmin = `📄 Nueva cotización de EE.UU. creada para ${args.name.trim()} (COT: ${quoteNumber}). Pendiente de flete (CP: ${args.zip}) y aprobación comercial.`;
+
+            const clientAddressParts = [
+              args.address?.trim(),
+              args.city?.trim(),
+              args.zip ? `CP ${args.zip.trim()}` : null,
+              "Estados Unidos",
+            ].filter(Boolean);
+
+            await notifyOrderWhatsAppEvent("NEW_QUOTE", {
+              quoteNumber,
+              clientName: args.name.trim(),
+              clientPhone: clientPhone || null,
+              clientAddress: clientAddressParts.join(", "),
+              warehouseName: warehouse.name,
+              deliveryMethod: "ENVIO",
+              shippingQuoteStatus: "PENDING_MIAMI",
+              shippingCost: 0,
+              total,
+              currency: "USD",
+              itemsSummary: `${kits}x ${product.name}`,
+            }).catch((err) => {
+              console.error("Error enviando aviso WhatsApp NEW_QUOTE desde Sofía:", err);
+            });
 
             result = {
               success: true,
