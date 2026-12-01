@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    const { originWarehouseId, destinationClientId, kitsCount } = await request.json();
+    const { originWarehouseId, destinationClientId, kitsCount, parcelsCount } = await request.json();
 
     if (!originWarehouseId || !destinationClientId) {
       return NextResponse.json(
@@ -81,23 +81,21 @@ export async function POST(request: Request) {
     const email_to = client.email || "ventas@ikalchukum.com";
 
     // Calcular el peso de los paquetes
-    // Supongamos que 1 kit = 3 sacos (20kg c/u) + 1 bidon (20kg) = 80kg = 176 lbs.
-    // Shippo requiere peso por paquete.
-    // 1 kit se compone físicamente de 4 bultos (3 sacos de 20kg + 1 bidón de 20kg).
-    // Dividimos el envío en bultos individuales menores a 70 lbs para cumplir con las regulaciones de peso de UPS/USPS.
-    const qty = parseInt(kitsCount || "1") || 1;
+    // 1 kit = 3 sacos (20kg c/u) + 1 bidón (20kg) = 4 bultos individuales de ~42.5 lb c/u.
+    // 1 pieza suelta (saco o bidón) = 1 bulto individual de ~42.5 lb.
+    const explicitParcels = parcelsCount !== undefined && parcelsCount !== null ? Math.ceil(Number(parcelsCount)) : 0;
+    const totalParcels = explicitParcels > 0 ? explicitParcels : Math.max(1, (parseInt(kitsCount || "1") || 1) * 4);
+    const qty = Math.max(0.25, totalParcels / 4);
     const parcels = [];
-    for (let i = 0; i < qty; i++) {
-      for (let p = 0; p < 4; p++) {
-        parcels.push({
-          length: "14",
-          width: "14",
-          height: "14",
-          distance_unit: "in",
-          weight: "42.5",
-          mass_unit: "lb"
-        });
-      }
+    for (let p = 0; p < totalParcels; p++) {
+      parcels.push({
+        length: "14",
+        width: "14",
+        height: "14",
+        distance_unit: "in",
+        weight: "42.5",
+        mass_unit: "lb"
+      });
     }
 
     const shippoApiKey = process.env.SHIPPO_API_KEY;

@@ -174,7 +174,13 @@ export default async function ImprimirCotizacionPage({ params }: PageProps) {
             
             // 1. Products
             quote.items.forEach(item => {
-              const suffix = item.product.sku.startsWith("KIT-") ? " (3 bags of 45 lb + 1 0.27 gal drum)" : "";
+              const suffix = item.product.sku.startsWith("KIT-")
+                ? " (3 bags of 45 lb + 1 0.27 gal drum)"
+                : item.product.sku.startsWith("SACO-")
+                ? " (1 bag of 45 lb)"
+                : item.product.sku.startsWith("BIDON-")
+                ? " (1 drum of 20 L)"
+                : "";
               tableRows.push({
                 type: "item",
                 quantity: item.quantity,

@@ -41,7 +41,7 @@ const getDisplayPrice = (
     if (mode === "kit") {
       switch (sku) {
         case "BIDON-RES-001":
-          return isCostPrice ? 70.0 : 90.0;
+          return isCostPrice ? 70.0 : 80.0;
         case "SACO-NAT-001":
         case "SACO-GRS-002":
           return isCostPrice ? 220.0 : 300.0;
@@ -61,20 +61,20 @@ const getDisplayPrice = (
     } else {
       switch (sku) {
         case "BIDON-RES-001":
-          return isCostPrice ? 70.0 : 90.0;
+          return isCostPrice ? 70.0 : 80.0;
         case "SACO-NAT-001":
-          return isCostPrice ? 50.0 : 70.0;
         case "SACO-GRS-002":
+          return isCostPrice ? 50.0 : 75.0;
         case "SACO-PDR-003":
         case "SACO-AZM-004":
         case "SACO-VJD-005":
         case "SACO-AMH-006":
-          return isCostPrice ? 54.0 : 74.0;
+          return isCostPrice ? 54.0 : 80.0;
         case "SACO-PXR-007":
-          return isCostPrice ? 60.0 : 80.0;
+          return isCostPrice ? 60.0 : 85.0;
         case "SACO-NGR-008":
         case "SACO-TRA-009":
-          return isCostPrice ? 66.66 : 86.66;
+          return isCostPrice ? 66.66 : 95.0;
         default:
           return originalPrice;
       }

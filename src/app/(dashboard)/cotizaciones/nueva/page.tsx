@@ -60,6 +60,7 @@ export default function NuevaCotizacionPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [looseProducts, setLooseProducts] = useState<Product[]>([]);
 
   // Form State
   const [clientId, setClientId] = useState("");
@@ -73,6 +74,7 @@ export default function NuevaCotizacionPage() {
   const [items, setItems] = useState<QuoteItemInput[]>([
     { productId: "", quantity: 1, unitPrice: 0, stockAvailable: 0 }
   ]);
+  const [looseItems, setLooseItems] = useState<QuoteItemInput[]>([]);
 
   // Modal State for New Client
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
@@ -114,8 +116,11 @@ export default function NuevaCotizacionPage() {
     }
   }, []);
 
-  // Hash to track changes in product selection or quantities
-  const itemsHash = JSON.stringify(items.map(it => ({ id: it.productId, q: it.quantity })));
+  // Hash to track changes in product selection or quantities (Kits + Piezas Sueltas)
+  const itemsHash = JSON.stringify([
+    ...items.map(it => ({ id: it.productId, q: it.quantity })),
+    ...looseItems.map(it => ({ id: it.productId, q: it.quantity }))
+  ]);
 
   // Reset rates on client or warehouse changes
   useEffect(() => {
@@ -135,7 +140,14 @@ export default function NuevaCotizacionPage() {
     }
   }, [itemsHash]);
 
-  const totalKits = items.reduce((acc, item) => acc + (item.quantity || 0), 0);
+  const totalKitParcels = items
+    .filter(it => it.productId)
+    .reduce((acc, item) => acc + (item.quantity || 0) * 4, 0);
+  const totalLooseParcels = looseItems
+    .filter(it => it.productId)
+    .reduce((acc, item) => acc + (item.quantity || 0), 0);
+  const totalParcels = Math.max(1, Math.ceil(totalKitParcels + totalLooseParcels));
+  const totalKits = Math.max(1, Math.ceil(totalParcels / 4));
 
   const handleFetchShippingRates = async () => {
     if (!clientId || !warehouseId) {
@@ -152,7 +164,8 @@ export default function NuevaCotizacionPage() {
         body: JSON.stringify({
           originWarehouseId: warehouseId,
           destinationClientId: clientId,
-          kitsCount: totalKits
+          kitsCount: totalKits,
+          parcelsCount: totalParcels
         })
       });
       const data = await response.json();
@@ -193,11 +206,12 @@ export default function NuevaCotizacionPage() {
         ]);
 
         const clientsData = await clientsRes.json();
-        const { warehouses: whsData, products: prodsData } = await configRes.json();
+        const { warehouses: whsData, products: prodsData, looseProducts: looseProdsData } = await configRes.json();
 
         setClients(clientsData);
         setWarehouses(whsData);
         setProducts(prodsData);
+        setLooseProducts(looseProdsData || []);
 
         if (whsData.length > 0) {
           setWarehouseId(whsData[0].id);
@@ -228,22 +242,22 @@ export default function NuevaCotizacionPage() {
         case "KIT-NGR-008":
         case "KIT-TRA-009":
           return 350.0;
-        // Sacos e individuales
+        // Piezas sueltas (Sacos y Bidones) - Precios oficiales Miami USD
         case "BIDON-RES-001":
-          return 90.0;
+          return 80.0;
         case "SACO-NAT-001":
-          return 70.0;
         case "SACO-GRS-002":
+          return 75.0;
         case "SACO-PDR-003":
         case "SACO-AZM-004":
         case "SACO-VJD-005":
         case "SACO-AMH-006":
-          return 74.0;
-        case "SACO-PXR-007":
           return 80.0;
+        case "SACO-PXR-007":
+          return 85.0;
         case "SACO-NGR-008":
         case "SACO-TRA-009":
-          return 86.66;
+          return 95.0;
         default:
           return originalBasePrice;
       }
@@ -308,8 +322,47 @@ export default function NuevaCotizacionPage() {
   };
 
   const removeItemRow = (index: number) => {
-    if (items.length === 1) return;
+    if (items.length === 1 && looseItems.length === 0) return;
     setItems(prev => prev.filter((_, idx) => idx !== index));
+  };
+
+  // Loose Pieces (Piezas Sueltas USA) handlers
+  const handleLooseProductChange = (index: number, productId: string) => {
+    const product = looseProducts.find(p => p.id === productId);
+    if (!product) return;
+
+    const inv = product.inventory.find(i => i.warehouseId === warehouseId);
+    const stockAvailable = inv ? inv.quantity : 0;
+    const unitPrice = getDefaultPrice(product.sku, true, product.basePrice);
+
+    setLooseItems(prev => prev.map((item, idx) => {
+      if (idx === index) {
+        return {
+          ...item,
+          productId,
+          unitPrice,
+          stockAvailable
+        };
+      }
+      return item;
+    }));
+  };
+
+  const handleLooseFieldChange = (index: number, field: keyof QuoteItemInput, value: number) => {
+    setLooseItems(prev => prev.map((item, idx) => {
+      if (idx === index) {
+        return { ...item, [field]: value };
+      }
+      return item;
+    }));
+  };
+
+  const addLooseItemRow = () => {
+    setLooseItems(prev => [...prev, { productId: "", quantity: 1, unitPrice: 0, stockAvailable: 0 }]);
+  };
+
+  const removeLooseItemRow = (index: number) => {
+    setLooseItems(prev => prev.filter((_, idx) => idx !== index));
   };
 
   // Trigger recalculations of stock when warehouse changes
@@ -317,19 +370,36 @@ export default function NuevaCotizacionPage() {
     if (!warehouseId) return;
 
     const wh = warehouses.find(w => w.id === warehouseId);
-    const isMiami = wh ? (wh.country === "Estados Unidos" || wh.name.toLowerCase().includes("miami")) : false;
+    const isMiamiWh = wh ? (wh.country === "Estados Unidos" || wh.name.toLowerCase().includes("miami")) : false;
 
     setItems(prev => prev.map(item => {
       if (!item.productId) return item;
       const product = products.find(p => p.id === item.productId);
       const inv = product?.inventory.find(i => i.warehouseId === warehouseId);
-      const unitPrice = product ? getDefaultPrice(product.sku, isMiami, product.basePrice) : 0;
+      const unitPrice = product ? getDefaultPrice(product.sku, isMiamiWh, product.basePrice) : 0;
       return {
         ...item,
         stockAvailable: inv ? inv.quantity : 0,
         unitPrice
       };
     }));
+
+    if (isMiamiWh) {
+      setLooseItems(prev => prev.map(item => {
+        if (!item.productId) return item;
+        const product = looseProducts.find(p => p.id === item.productId);
+        const inv = product?.inventory.find(i => i.warehouseId === warehouseId);
+        const unitPrice = product ? getDefaultPrice(product.sku, true, product.basePrice) : 0;
+        return {
+          ...item,
+          stockAvailable: inv ? inv.quantity : 0,
+          unitPrice
+        };
+      }));
+    } else {
+      setLooseItems([]);
+      setItems(prev => prev.length === 0 ? [{ productId: "", quantity: 1, unitPrice: 0, stockAvailable: 0 }] : prev);
+    }
 
     // Auto update currency based on warehouse country default
     if (wh) {
@@ -339,7 +409,7 @@ export default function NuevaCotizacionPage() {
         setCurrency("MXN");
       }
     }
-  }, [warehouseId, warehouses, products]);
+  }, [warehouseId, warehouses, products, looseProducts]);
 
   // Create Client from Modal
   const handleCreateClient = async (e: React.FormEvent) => {
@@ -398,7 +468,15 @@ export default function NuevaCotizacionPage() {
   const selectedWarehouse = warehouses.find(w => w.id === warehouseId);
   const isMiami = selectedWarehouse ? (selectedWarehouse.country === "Estados Unidos" || selectedWarehouse.name.toLowerCase().includes("miami")) : false;
 
-  const subtotal = items.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
+  const kitsSubtotal = items
+    .filter(item => item.productId)
+    .reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0);
+  const looseSubtotal = isMiami
+    ? looseItems
+        .filter(item => item.productId)
+        .reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0)
+    : 0;
+  const subtotal = kitsSubtotal + looseSubtotal;
   const finalShippingCost = deliveryMethod === "RECOLECTA" ? 0 : shippingCost;
 
   let calculatedDiscount = 0;
@@ -435,7 +513,15 @@ export default function NuevaCotizacionPage() {
     if (!clientId) return alert("Selecciona un cliente");
     if (!warehouseId) return alert("Selecciona una bodega");
     
-    const invalidItems = items.filter(it => !it.productId || it.quantity <= 0 || it.unitPrice <= 0);
+    const selectedKitItems = items.filter(it => it.productId);
+    const selectedLooseItems = isMiami ? looseItems.filter(it => it.productId) : [];
+    const combinedItems = [...selectedKitItems, ...selectedLooseItems];
+
+    if (combinedItems.length === 0) {
+      return alert("Por favor selecciona al menos un Kit o una Pieza Suelta para cotizar.");
+    }
+
+    const invalidItems = combinedItems.filter(it => it.quantity <= 0 || it.unitPrice <= 0);
     if (invalidItems.length > 0) {
       return alert("Por favor completa todos los productos con cantidades y precios válidos.");
     }
@@ -472,7 +558,7 @@ export default function NuevaCotizacionPage() {
           shippingDuration: duration,
           shippingQuoteStatus: finalShippingQuoteStatus,
           shippingOptions,
-          items: items.map(it => ({
+          items: combinedItems.map(it => ({
             productId: it.productId,
             quantity: it.quantity,
             unitPrice: it.unitPrice
@@ -665,107 +751,280 @@ export default function NuevaCotizacionPage() {
 
             {/* Products Inputs */}
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              {items.map((item, idx) => {
-                const isOverStock = item.productId && item.quantity > item.stockAvailable;
-                const selectedProd = products.find(p => p.id === item.productId);
-                const isKit = selectedProd ? selectedProd.sku.startsWith("KIT-") : false;
-                const isBidon = selectedProd ? selectedProd.sku.startsWith("BIDON-") : false;
-                const unitLabel = isKit ? "Kits" : isBidon ? "Bidones" : "Sacos";
-                const unitLabelLower = isKit ? "kits" : isBidon ? "bidones" : "sacos";
+              {items.length === 0 ? (
+                <div style={{ padding: "14px 16px", borderRadius: "10px", background: "rgba(255,255,255,0.02)", border: "1px dashed var(--border-color)", color: "var(--text-secondary)", fontSize: "0.85rem" }}>
+                  Sin kits agregados (cotizando solo piezas sueltas). Haz clic en <strong>+ Agregar Fila</strong> si deseas incluir kits completos.
+                </div>
+              ) : (
+                items.map((item, idx) => {
+                  const isOverStock = item.productId && item.quantity > item.stockAvailable;
+                  const selectedProd = products.find(p => p.id === item.productId);
+                  const isBidon = selectedProd ? selectedProd.sku.startsWith("BIDON-") : false;
+                  const isSaco = selectedProd ? selectedProd.sku.startsWith("SACO-") : false;
+                  const unitLabel = isBidon ? "Bidones" : isSaco ? "Sacos" : "Kits";
+                  const unitLabelLower = isBidon ? "bidones" : isSaco ? "sacos" : "kits";
+                  const hasSelectedLoose = isMiami && looseItems.some(l => l.productId);
 
-                return (
-                  <div key={idx} style={{ display: "flex", flexDirection: "column", gap: "8px", borderBottom: idx < items.length - 1 ? "1px solid rgba(255,255,255,0.03)" : "none", paddingBottom: idx < items.length - 1 ? "16px" : "0" }}>
-                    <div className="product-item-row">
-                      
-                      {/* Select Product */}
-                      <div style={{ flex: 2 }}>
-                        <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
-                          Producto (Kit de Chukum)
-                        </label>
-                        <select 
-                          value={item.productId}
-                          onChange={(e) => handleProductChange(idx, e.target.value)}
-                          required
-                          style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
-                        >
-                          <option value="" style={{ background: "#0c0f17" }}>-- Selecciona un kit --</option>
-                          {products.map(p => (
-                            <option key={p.id} value={p.id} style={{ background: "#0c0f17" }}>{p.name} ({p.sku})</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      {/* Quantity */}
-                      <div style={{ flex: 1 }}>
-                        <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
-                          Cantidad ({unitLabel})
-                        </label>
-                        <input 
-                          type="number"
-                          step="0.1"
-                          min="0.1"
-                          value={item.quantity}
-                          onChange={(e) => handleItemFieldChange(idx, "quantity", parseFloat(e.target.value) || 0)}
-                          required
-                          style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
-                        />
-                      </div>
-
-                      {/* Price (Editable) */}
-                      <div style={{ flex: 1.2 }}>
-                        <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
-                          Precio Unit. ({currency})
-                        </label>
-                        <input 
-                          type="number"
-                          step="0.01"
-                          min="0.01"
-                          value={item.unitPrice}
-                          onChange={(e) => handleItemFieldChange(idx, "unitPrice", parseFloat(e.target.value) || 0)}
-                          required
-                          style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
-                        />
-                      </div>
-
-                      {/* Row Total */}
-                      <div style={{ width: "120px", display: "flex", flexDirection: "column", gap: "6px" }}>
-                        <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Total</span>
-                        <div style={{ padding: "12px 0", color: "#ffffff", fontWeight: 700, fontSize: "0.95rem" }}>
-                          ${(item.quantity * item.unitPrice).toLocaleString("es-MX", { minimumFractionDigits: 2 })}
+                  return (
+                    <div key={idx} style={{ display: "flex", flexDirection: "column", gap: "8px", borderBottom: idx < items.length - 1 ? "1px solid rgba(255,255,255,0.03)" : "none", paddingBottom: idx < items.length - 1 ? "16px" : "0" }}>
+                      <div className="product-item-row">
+                        
+                        {/* Select Product */}
+                        <div style={{ flex: 2 }}>
+                          <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
+                            Producto (Kit de Chukum)
+                          </label>
+                          <select 
+                            value={item.productId}
+                            onChange={(e) => handleProductChange(idx, e.target.value)}
+                            required={!hasSelectedLoose}
+                            style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
+                          >
+                            <option value="" style={{ background: "#0c0f17" }}>-- Selecciona un kit --</option>
+                            {products.map(p => (
+                              <option key={p.id} value={p.id} style={{ background: "#0c0f17" }}>{p.name} ({p.sku})</option>
+                            ))}
+                          </select>
                         </div>
+
+                        {/* Quantity */}
+                        <div style={{ flex: 1 }}>
+                          <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
+                            Cantidad ({unitLabel})
+                          </label>
+                          <input 
+                            type="number"
+                            step="0.1"
+                            min="0.1"
+                            value={item.quantity}
+                            onChange={(e) => handleItemFieldChange(idx, "quantity", parseFloat(e.target.value) || 0)}
+                            required={!hasSelectedLoose || Boolean(item.productId)}
+                            style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
+                          />
+                        </div>
+
+                        {/* Price (Editable) */}
+                        <div style={{ flex: 1.2 }}>
+                          <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
+                            Precio Unit. ({currency})
+                          </label>
+                          <input 
+                            type="number"
+                            step="0.01"
+                            min={item.productId ? "0.01" : "0"}
+                            value={item.unitPrice}
+                            onChange={(e) => handleItemFieldChange(idx, "unitPrice", parseFloat(e.target.value) || 0)}
+                            required={!hasSelectedLoose || Boolean(item.productId)}
+                            style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
+                          />
+                        </div>
+
+                        {/* Row Total */}
+                        <div style={{ width: "120px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                          <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Total</span>
+                          <div style={{ padding: "12px 0", color: "#ffffff", fontWeight: 700, fontSize: "0.95rem" }}>
+                            ${(item.quantity * item.unitPrice).toLocaleString("es-MX", { minimumFractionDigits: 2 })}
+                          </div>
+                        </div>
+
+                        {/* Remove Row Button */}
+                        <button 
+                          type="button" 
+                          onClick={() => removeItemRow(idx)}
+                          disabled={items.length === 1 && looseItems.length === 0}
+                          style={{ background: "none", border: "none", color: "#ef4444", cursor: items.length === 1 && looseItems.length === 0 ? "not-allowed" : "pointer", paddingBottom: "12px", opacity: items.length === 1 && looseItems.length === 0 ? 0.3 : 1 }}
+                        >
+                          🗑
+                        </button>
+
                       </div>
 
-                      {/* Remove Row Button */}
-                      <button 
-                        type="button" 
-                        onClick={() => removeItemRow(idx)}
-                        disabled={items.length === 1}
-                        style={{ background: "none", border: "none", color: "#ef4444", cursor: items.length === 1 ? "not-allowed" : "pointer", paddingBottom: "12px", opacity: items.length === 1 ? 0.3 : 1 }}
-                      >
-                        🗑
-                      </button>
-
-                    </div>
-
-                    {/* Stock indicator and Warning */}
-                    {item.productId && (
-                      <div style={{ display: "flex", gap: "10px", fontSize: "0.8rem", paddingLeft: "4px", marginTop: "2px" }}>
-                        <span style={{ color: "var(--text-secondary)" }}>
-                          Stock disponible en esta bodega: <strong>{item.stockAvailable.toFixed(1)} {unitLabelLower}</strong>
-                        </span>
-                        {isOverStock && (
-                          <span style={{ color: "#ff9f43", fontWeight: 600 }}>
-                            ⚠ Warning: Cantidad mayor al stock actual.
+                      {/* Stock indicator and Warning */}
+                      {item.productId && (
+                        <div style={{ display: "flex", gap: "10px", fontSize: "0.8rem", paddingLeft: "4px", marginTop: "2px" }}>
+                          <span style={{ color: "var(--text-secondary)" }}>
+                            Stock disponible en esta bodega: <strong>{item.stockAvailable.toFixed(1)} {unitLabelLower}</strong>
                           </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                          {isOverStock && (
+                            <span style={{ color: "#ff9f43", fontWeight: 600 }}>
+                              ⚠ Warning: Cantidad mayor al stock actual.
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
 
           </div>
+
+          {/* Card 2b: Piezas Sueltas Estados Unidos (Sacos y Bidones en USD) */}
+          {isMiami && (
+            <div className="glass-card" style={{ padding: "30px", display: "flex", flexDirection: "column", gap: "20px", borderColor: "rgba(45, 212, 191, 0.25)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", borderBottom: "1px solid var(--border-color)", paddingBottom: "12px" }}>
+                <div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                    <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: "white", margin: 0 }}>
+                      2b. Piezas Sueltas — Estados Unidos
+                    </h2>
+                    <span style={{ fontSize: "0.72rem", fontWeight: 700, padding: "3px 8px", borderRadius: "6px", background: "rgba(45, 212, 191, 0.14)", color: "#5eead4", border: "1px solid rgba(45, 212, 191, 0.3)" }}>
+                      🇺🇸 Miami • Sacos y Bidones (USD)
+                    </span>
+                  </div>
+                  <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)", margin: "4px 0 0 0" }}>
+                    Cotiza sacos individuales por color o bidones de resina sueltos (puedes combinarlos con Kits o cotizar solo piezas sueltas).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addLooseItemRow}
+                  className="btn-premium btn-primary-teal"
+                  style={{ padding: "8px 16px", fontSize: "0.8rem", borderRadius: "8px" }}
+                >
+                  + Agregar Pieza Suelta
+                </button>
+              </div>
+
+              {/* Referencia rápida de precios Miami USD */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", padding: "10px 14px", borderRadius: "10px", background: "rgba(29, 128, 136, 0.06)", border: "1px solid rgba(29, 128, 136, 0.2)", fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+                <span style={{ color: "#5eead4", fontWeight: 700 }}>Tarifario Miami USD:</span>
+                <span>• Natural / Gris: <strong style={{ color: "#fff" }}>$75</strong>/saco</span>
+                <span>• Palo de Rosa, Azul Maya, Verde Jade, Amarillo Hacienda: <strong style={{ color: "#fff" }}>$80</strong>/saco</span>
+                <span>• Pixoy Rojo: <strong style={{ color: "#fff" }}>$85</strong>/saco</span>
+                <span>• Negro / Tierra: <strong style={{ color: "#fff" }}>$95</strong>/saco</span>
+                <span>• Bidón Resina: <strong style={{ color: "#fff" }}>$80</strong>/bidón</span>
+              </div>
+
+              {looseItems.length === 0 ? (
+                <div style={{ padding: "18px", borderRadius: "10px", background: "rgba(255,255,255,0.015)", border: "1px dashed var(--border-color)", textAlign: "center", color: "var(--text-muted)", fontSize: "0.85rem" }}>
+                  No has agregado piezas sueltas. Haz clic en <strong>+ Agregar Pieza Suelta</strong> para cotizar sacos individuales o bidones en USD.
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                  {looseItems.map((item, idx) => {
+                    const isOverStock = item.productId && item.quantity > item.stockAvailable;
+                    const selectedProd = looseProducts.find(p => p.id === item.productId);
+                    const isBidon = selectedProd ? selectedProd.sku.startsWith("BIDON-") : false;
+                    const unitLabel = isBidon ? "Bidones" : "Sacos";
+                    const unitLabelLower = isBidon ? "bidones" : "sacos";
+                    const bidonesList = looseProducts.filter(p => p.sku.startsWith("BIDON-"));
+                    const sacosList = looseProducts.filter(p => p.sku.startsWith("SACO-"));
+
+                    return (
+                      <div key={idx} style={{ display: "flex", flexDirection: "column", gap: "8px", borderBottom: idx < looseItems.length - 1 ? "1px solid rgba(255,255,255,0.03)" : "none", paddingBottom: idx < looseItems.length - 1 ? "16px" : "0" }}>
+                        <div className="product-item-row">
+                          {/* Select Loose Piece */}
+                          <div style={{ flex: 2 }}>
+                            <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
+                              Pieza Suelta (Saco / Bidón)
+                            </label>
+                            <select
+                              value={item.productId}
+                              onChange={(e) => handleLooseProductChange(idx, e.target.value)}
+                              required
+                              style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
+                            >
+                              <option value="" style={{ background: "#0c0f17" }}>-- Selecciona un saco o bidón --</option>
+                              {bidonesList.length > 0 && (
+                                <optgroup label="🧴 Bidón de Resina (20 L)" style={{ background: "#0c0f17", color: "#5eead4" }}>
+                                  {bidonesList.map(p => {
+                                    const pUsd = getDefaultPrice(p.sku, true, p.basePrice);
+                                    return (
+                                      <option key={p.id} value={p.id} style={{ background: "#0c0f17", color: "white" }}>
+                                        {p.name} ({p.sku}) — ${pUsd.toFixed(2)} USD
+                                      </option>
+                                    );
+                                  })}
+                                </optgroup>
+                              )}
+                              {sacosList.length > 0 && (
+                                <optgroup label="🛍️ Sacos de Polvo (20 kg)" style={{ background: "#0c0f17", color: "#a4bd91" }}>
+                                  {sacosList.map(p => {
+                                    const pUsd = getDefaultPrice(p.sku, true, p.basePrice);
+                                    return (
+                                      <option key={p.id} value={p.id} style={{ background: "#0c0f17", color: "white" }}>
+                                        {p.name} ({p.sku}) — ${pUsd.toFixed(2)} USD
+                                      </option>
+                                    );
+                                  })}
+                                </optgroup>
+                              )}
+                            </select>
+                          </div>
+
+                          {/* Quantity */}
+                          <div style={{ flex: 1 }}>
+                            <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
+                              Cantidad ({unitLabel})
+                            </label>
+                            <input
+                              type="number"
+                              step="1"
+                              min="1"
+                              value={item.quantity}
+                              onChange={(e) => handleLooseFieldChange(idx, "quantity", parseFloat(e.target.value) || 0)}
+                              required
+                              style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
+                            />
+                          </div>
+
+                          {/* Price (Editable USD) */}
+                          <div style={{ flex: 1.2 }}>
+                            <label style={{ display: "block", fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "6px" }}>
+                              Precio Unit. ({currency})
+                            </label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0.01"
+                              value={item.unitPrice}
+                              onChange={(e) => handleLooseFieldChange(idx, "unitPrice", parseFloat(e.target.value) || 0)}
+                              required
+                              style={{ width: "100%", padding: "12px", borderRadius: "8px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border-color)", color: "white", outline: "none" }}
+                            />
+                          </div>
+
+                          {/* Row Total */}
+                          <div style={{ width: "120px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Total</span>
+                            <div style={{ padding: "12px 0", color: "#5eead4", fontWeight: 700, fontSize: "0.95rem" }}>
+                              ${(item.quantity * item.unitPrice).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            </div>
+                          </div>
+
+                          {/* Remove Row Button */}
+                          <button
+                            type="button"
+                            onClick={() => removeLooseItemRow(idx)}
+                            style={{ background: "none", border: "none", color: "#ef4444", cursor: "pointer", paddingBottom: "12px" }}
+                            title="Quitar pieza suelta"
+                          >
+                            🗑
+                          </button>
+                        </div>
+
+                        {/* Stock indicator and Warning */}
+                        {item.productId && (
+                          <div style={{ display: "flex", gap: "10px", fontSize: "0.8rem", paddingLeft: "4px", marginTop: "2px" }}>
+                            <span style={{ color: "var(--text-secondary)" }}>
+                              Stock físico disponible en Miami: <strong>{item.stockAvailable.toFixed(0)} {unitLabelLower}</strong>
+                            </span>
+                            {isOverStock && (
+                              <span style={{ color: "#ff9f43", fontWeight: 600 }}>
+                                ⚠ Warning: Cantidad mayor al stock actual en bodega.
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Card: Delivery Method, Discount & Comments */}
           <div className="glass-card" style={{ padding: "30px", display: "flex", flexDirection: "column", gap: "24px", marginTop: "24px" }}>
@@ -1079,8 +1338,22 @@ export default function NuevaCotizacionPage() {
             </h2>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              {kitsSubtotal > 0 && looseSubtotal > 0 && (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.88rem" }}>
+                    <span style={{ color: "var(--text-muted)" }}>• Kits Completos:</span>
+                    <span style={{ fontWeight: 600 }}>${kitsSubtotal.toLocaleString("es-MX", { minimumFractionDigits: 2 })} {currency}</span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.88rem" }}>
+                    <span style={{ color: "#5eead4" }}>• Piezas Sueltas (USA):</span>
+                    <span style={{ fontWeight: 600, color: "#5eead4" }}>${looseSubtotal.toLocaleString("es-MX", { minimumFractionDigits: 2 })} {currency}</span>
+                  </div>
+                </>
+              )}
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.95rem" }}>
-                <span style={{ color: "var(--text-secondary)" }}>Subtotal Productos:</span>
+                <span style={{ color: "var(--text-secondary)" }}>
+                  {looseSubtotal > 0 && kitsSubtotal === 0 ? "Subtotal Piezas Sueltas:" : "Subtotal Productos:"}
+                </span>
                 <span style={{ fontWeight: 600 }}>${subtotal.toLocaleString("es-MX", { minimumFractionDigits: 2 })} {currency}</span>
               </div>
               {calculatedDiscount > 0 && (

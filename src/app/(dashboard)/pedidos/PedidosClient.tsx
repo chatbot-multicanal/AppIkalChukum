@@ -116,10 +116,17 @@ export default function PedidosClient({ initialOrders, initialWarehouses, userRo
     const originWarehouseId = order.warehouseId || order.quote.warehouseId;
     const destinationClientId = order.quote.clientId;
 
-    // Calcular cantidad de kits
-    const kitsCount = order.quote.items
-      .filter(it => it.product.sku?.startsWith("KIT-") || it.product.name.toLowerCase().includes("kit"))
-      .reduce((sum, it) => sum + it.quantity, 0) || 1;
+    // Calcular cantidad de bultos reales (1 Kit = 4 bultos, 1 Saco o Bidón suelto = 1 bulto)
+    const parcelsCount = Math.max(
+      1,
+      Math.ceil(
+        order.quote.items.reduce((sum, it) => {
+          const isKit = it.product.sku?.startsWith("KIT-") || it.product.name.toLowerCase().includes("kit");
+          return sum + it.quantity * (isKit ? 4 : 1);
+        }, 0)
+      )
+    );
+    const kitsCount = Math.max(1, Math.ceil(parcelsCount / 4));
 
     try {
       const response = await fetch("/api/shipping/rates", {
@@ -128,7 +135,8 @@ export default function PedidosClient({ initialOrders, initialWarehouses, userRo
         body: JSON.stringify({
           originWarehouseId,
           destinationClientId,
-          kitsCount
+          kitsCount,
+          parcelsCount
         })
       });
 

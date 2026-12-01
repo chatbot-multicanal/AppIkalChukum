@@ -18,11 +18,15 @@ export async function GET() {
       orderBy: { name: "asc" }
     });
 
-    // Separar componentes
+    // Separar componentes físicos (piezas sueltas: Sacos y Bidón)
     const sacos = allProducts.filter(p => p.sku.startsWith("SACO-"));
     const bidon = allProducts.find(p => p.sku === "BIDON-RES-001");
+    const looseProducts = [
+      ...(bidon ? [bidon] : []),
+      ...sacos,
+    ];
 
-    // Filtrar los componentes físicos para que no se puedan cotizar directamente
+    // Productos principales (Kits de Chukum)
     const products = allProducts.filter(p => !p.sku.startsWith("SACO-") && p.sku !== "BIDON-RES-001");
 
     // Calcular el stock virtual para cada Kit
@@ -56,7 +60,7 @@ export async function GET() {
       }
     }
 
-    return NextResponse.json({ warehouses, products });
+    return NextResponse.json({ warehouses, products, looseProducts });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
