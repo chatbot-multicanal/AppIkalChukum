@@ -2,6 +2,7 @@ import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
 } from "@whiskeysockets/baileys";
 import qrcodeTerminal from "qrcode-terminal";
 import QRCode from "qrcode";
@@ -223,18 +224,18 @@ async function syncStatusToDatabase() {
       // Respaldar credenciales y llaves de sesión a Supabase (WA_CLOUD_CREDS / WA_CLOUD_KEYS)
       // para que el servidor en la nube (Vercel) pueda despachar notificaciones incluso si esta PC está apagada.
       try {
-        const credsPath = path.join(AUTH_FOLDER, "creds.json");
+        const credsPath = path.join(AUTH_DIR, "creds.json");
         if (fs.existsSync(credsPath)) {
           const credsRaw = fs.readFileSync(credsPath, "utf-8");
           await dbPool.query(
             'INSERT INTO "SystemSetting" ("key", "value") VALUES ($1, $2) ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value"',
             ["WA_CLOUD_CREDS", credsRaw]
           );
-          const files = fs.readdirSync(AUTH_FOLDER).filter((f) => f.endsWith(".json") && f !== "creds.json");
+          const files = fs.readdirSync(AUTH_DIR).filter((f) => f.endsWith(".json") && f !== "creds.json");
           const keysMap = {};
           for (const file of files) {
             try {
-              keysMap[file] = fs.readFileSync(path.join(AUTH_FOLDER, file), "utf-8");
+              keysMap[file] = fs.readFileSync(path.join(AUTH_DIR, file), "utf-8");
             } catch {}
           }
           await dbPool.query(
@@ -380,7 +381,16 @@ async function startWhatsAppBot() {
   console.log("==========================================================");
 
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-  const { version } = await fetchLatestBaileysVersion();
+  let version;
+  try {
+    const waWeb = await fetchLatestWaWebVersion({});
+    version = waWeb.version;
+    addLog(`🌐 Usando versión live de WhatsApp Web: ${version.join(".")}`);
+  } catch {
+    const fallback = await fetchLatestBaileysVersion();
+    version = fallback.version;
+    addLog(`🌐 Usando versión fallback de Baileys: ${version.join(".")}`);
+  }
 
   if (mySocketId !== activeSocketId || isShuttingDown) return;
 

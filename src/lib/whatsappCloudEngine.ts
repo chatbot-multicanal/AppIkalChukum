@@ -4,6 +4,7 @@ import makeWASocket, {
   proto,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   AuthenticationCreds,
   SignalDataTypeMap,
 } from "@whiskeysockets/baileys";
@@ -298,7 +299,14 @@ async function startCloudSocket(): Promise<void> {
     addCloudLog(`Iniciando motor WhatsApp en la nube (Socket #${mySocketId})...`);
 
     const { state, saveCreds } = await useDatabaseAuthState();
-    const { version } = await fetchLatestBaileysVersion();
+    let version;
+    try {
+      const waWeb = await fetchLatestWaWebVersion({});
+      version = waWeb.version;
+    } catch {
+      const fallback = await fetchLatestBaileysVersion();
+      version = fallback.version;
+    }
 
     if (mySocketId !== st.activeSocketId) {
       st.isStarting = false;
