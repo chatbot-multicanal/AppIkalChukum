@@ -156,12 +156,13 @@ export async function enqueueWhatsAppMessages(
       create: { key: "WA_OUTBOUND_QUEUE", value: JSON.stringify(queue) },
     });
 
-    // Si el servicio dedicado no ha reportado latido en los últimos 10 segundos, procesar la cola desde el motor en la nube
+    // Si el servicio local dedicado no ha reportado latido en los últimos 45 segundos, procesar la cola desde el motor en la nube
     try {
       const statusRow = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
       const parsed = statusRow?.value ? JSON.parse(statusRow.value) : null;
       const ageMs = parsed?.updatedAt ? Date.now() - new Date(parsed.updatedAt).getTime() : 999999;
-      if (ageMs > 10000 || parsed?.mode === "cloud") {
+      const isLocalWorkerAlive = parsed?.mode !== "cloud" && ageMs < 45000;
+      if (!isLocalWorkerAlive) {
         const { ensureCloudWhatsAppEngine, processCloudOutboundQueue } = await import(
           "@/lib/whatsappCloudEngine"
         );

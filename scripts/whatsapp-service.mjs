@@ -79,6 +79,7 @@ function addLog(msg) {
 const sessionHistories = new Map();
 const processedMsgIds = new Set();
 let isWhatsAppConnected = false;
+let connectedOpenedAt = 0;
 let lastConnectedAt = null;
 let currentSock = null;
 let activeSocketId = 0;
@@ -88,7 +89,9 @@ let latestQrDataUrl = "";
 let latestPairingCode = "";
 let cachedGroups = [];
 let lastGroupFetchAt = 0;
+let lastCloudBackupAt = 0;
 let isProcessingQueue = false;
+let isSyncingStatus = false;
 
 function resolveTargetToJid(targetStr) {
   const raw = String(targetStr || "").trim();
@@ -116,6 +119,8 @@ function resolveTargetToJid(targetStr) {
 
 async function processOutboundQueue() {
   if (!dbPool || !currentSock || !isWhatsAppConnected || isProcessingQueue) return;
+  // Wait 2.5s after socket open so Baileys finishes syncing Signal sessions & prekeys
+  if (Date.now() - connectedOpenedAt < 2500) return;
   isProcessingQueue = true;
   try {
     const res = await dbPool.query(
@@ -141,7 +146,13 @@ async function processOutboundQueue() {
       ["[]", "WA_OUTBOUND_QUEUE"]
     );
 
-    for (const item of queue) {
+    const failedItems = [];
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      if (!currentSock || !isWhatsAppConnected) {
+        failedItems.push(...queue.slice(i));
+        break;
+      }
       try {
         const jid = resolveTargetToJid(item.target);
         if (!jid) {
@@ -151,9 +162,35 @@ async function processOutboundQueue() {
         const sent = await currentSock.sendMessage(jid, { text: item.text });
         if (sent?.key?.id) processedMsgIds.add(sent.key.id);
         addLog(`📤 Aviso WhatsApp enviado a [${item.target}]: ${item.text.slice(0, 65).replace(/\n/g, " ")}...`);
+        // Small gap between outbound messages so WhatsApp does not drop rapid bursts
+        if (i < queue.length - 1) {
+          await new Promise((r) => setTimeout(r, 450));
+        }
       } catch (sendErr) {
         addLog(`⚠️ Error enviando aviso WhatsApp a [${item.target}]: ${sendErr.message}`);
+        const retries = Number(item.retries || 0) + 1;
+        if (retries <= 3) {
+          failedItems.push({ ...item, retries });
+        }
       }
+    }
+
+    if (failedItems.length > 0) {
+      try {
+        const latestRes = await dbPool.query(
+          'SELECT "value" FROM "SystemSetting" WHERE "key" = $1',
+          ["WA_OUTBOUND_QUEUE"]
+        );
+        let latestQueue = [];
+        try {
+          latestQueue = JSON.parse(latestRes.rows[0]?.value || "[]");
+        } catch {}
+        const merged = [...failedItems, ...(Array.isArray(latestQueue) ? latestQueue : [])].slice(-50);
+        await dbPool.query(
+          'UPDATE "SystemSetting" SET "value" = $1 WHERE "key" = $2',
+          [JSON.stringify(merged), "WA_OUTBOUND_QUEUE"]
+        );
+      } catch {}
     }
   } catch {}
   isProcessingQueue = false;
@@ -164,7 +201,8 @@ async function processOutboundQueue() {
  * so the ERP dashboard (/sofia) can display them in real time from anywhere (including mobile).
  */
 async function syncStatusToDatabase() {
-  if (!dbPool || isShuttingDown) return;
+  if (!dbPool || isShuttingDown || isSyncingStatus) return;
+  isSyncingStatus = true;
   try {
     const existingRes = await dbPool.query(
       'SELECT "value" FROM "SystemSetting" WHERE "key" = $1',
@@ -211,7 +249,31 @@ async function syncStatusToDatabase() {
       }
     }
 
-    if (isWhatsAppConnected && currentSock && Date.now() - lastGroupFetchAt > 60000) {
+    // Write local heartbeat FIRST so Vercel never sees a stale timestamp while backups run
+    const writeHeartbeat = async () => {
+      const payload = JSON.stringify({
+        connected: isWhatsAppConnected,
+        mode: "local",
+        qr: latestQrDataUrl || null,
+        pairingCode: isWhatsAppConnected ? null : latestPairingCode || current.pairingCode || null,
+        lastConnected: lastConnectedAt || current.lastConnected || null,
+        serviceLogs: logBuffer.slice(-80),
+        groups: cachedGroups,
+        updatedAt: new Date().toISOString(),
+        pendingReset: false,
+        pendingPairPhone: null,
+      });
+
+      await dbPool.query(
+        'INSERT INTO "SystemSetting" ("key", "value") VALUES ($1, $2) ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value"',
+        ["WA_BOT_STATUS", payload]
+      );
+    };
+
+    await writeHeartbeat();
+    await processOutboundQueue();
+
+    if (isWhatsAppConnected && currentSock && Date.now() - lastGroupFetchAt > 120000) {
       lastGroupFetchAt = Date.now();
       try {
         const groupsObj = await currentSock.groupFetchAllParticipating();
@@ -220,9 +282,11 @@ async function syncStatusToDatabase() {
           subject: g.subject || g.id,
         }));
       } catch {}
+    }
 
-      // Respaldar credenciales y llaves de sesión a Supabase (WA_CLOUD_CREDS / WA_CLOUD_KEYS)
-      // para que el servidor en la nube (Vercel) pueda despachar notificaciones incluso si esta PC está apagada.
+    // Respaldar credenciales y llaves cada 5 minutos (después del heartbeat) para fallback en la nube si la PC se apaga
+    if (isWhatsAppConnected && currentSock && Date.now() - lastCloudBackupAt > 300000) {
+      lastCloudBackupAt = Date.now();
       try {
         const credsPath = path.join(AUTH_DIR, "creds.json");
         if (fs.existsSync(credsPath)) {
@@ -246,26 +310,11 @@ async function syncStatusToDatabase() {
       } catch {}
     }
 
-    await processOutboundQueue();
-
-    const payload = JSON.stringify({
-      connected: isWhatsAppConnected,
-      qr: latestQrDataUrl || null,
-      pairingCode: isWhatsAppConnected ? null : latestPairingCode || current.pairingCode || null,
-      lastConnected: lastConnectedAt || current.lastConnected || null,
-      serviceLogs: logBuffer.slice(-80),
-      groups: cachedGroups,
-      updatedAt: new Date().toISOString(),
-      pendingReset: false,
-      pendingPairPhone: null,
-    });
-
-    await dbPool.query(
-      'INSERT INTO "SystemSetting" ("key", "value") VALUES ($1, $2) ON CONFLICT ("key") DO UPDATE SET "value" = EXCLUDED."value"',
-      ["WA_BOT_STATUS", payload]
-    );
+    await writeHeartbeat();
   } catch (err) {
     // Non-blocking DB sync
+  } finally {
+    isSyncingStatus = false;
   }
 }
 
@@ -454,6 +503,7 @@ async function startWhatsAppBot() {
       }
     } else if (connection === "open") {
       isWhatsAppConnected = true;
+      connectedOpenedAt = Date.now();
       latestQrDataUrl = "";
       lastConnectedAt = new Date().toISOString();
       addLog("🎉 ¡WHATSAPP CONECTADO CON ÉXITO! Asesora Sofía de IKAL CHUKUM activa 24/7.");

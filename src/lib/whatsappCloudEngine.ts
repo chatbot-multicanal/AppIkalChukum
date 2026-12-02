@@ -353,12 +353,24 @@ async function startCloudSocket(): Promise<void> {
         addCloudLog("🎉 ¡WHATSAPP CONECTADO EN LA NUBE! Sofía IA activa 24/7.");
         await persistStatusToDb();
         notifyQrWaiters(null);
-        processCloudOutboundQueue().catch(() => {});
+        setTimeout(() => {
+          if (mySocketId === st.activeSocketId && st.isConnected) {
+            processCloudOutboundQueue().catch(() => {});
+          }
+        }, 1500);
       } else if (connection === "close") {
         st.isConnected = false;
         const statusCode = (lastDisconnect?.error as any)?.output?.statusCode;
         const loggedOut = statusCode === DisconnectReason.loggedOut;
+        const replaced = statusCode === DisconnectReason.connectionReplaced || statusCode === 440;
         addCloudLog(`⚠️ Conexión cerrada (Código ${statusCode || "desconocido"}).`);
+
+        if (replaced) {
+          addCloudLog("⏸️ Sesión tomada por el servidor local (440). Deteniendo motor en la nube para evitar conflictos.");
+          cleanupCloudSocket();
+          notifyQrWaiters(null);
+          return;
+        }
 
         if (loggedOut) {
           addCloudLog("Sesión desvinculada desde el teléfono. Limpiando credenciales para generar nuevo QR...");
@@ -369,11 +381,22 @@ async function startCloudSocket(): Promise<void> {
         await persistStatusToDb();
         notifyQrWaiters(null);
 
-        // Reconnect automatically after brief pause
-        setTimeout(() => {
-          if (mySocketId === st.activeSocketId) {
-            startCloudSocket().catch(() => {});
-          }
+        // Reconnect automatically only if local dedicated worker is NOT active
+        setTimeout(async () => {
+          if (mySocketId !== st.activeSocketId) return;
+          try {
+            const existing = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
+            if (existing?.value) {
+              const parsed = JSON.parse(existing.value);
+              const ageMs = parsed.updatedAt ? Date.now() - new Date(parsed.updatedAt).getTime() : 999999;
+              if (parsed.mode !== "cloud" && ageMs < 45000) {
+                addCloudLog("⏸️ Worker local activo detectado. Cancelando reconexión en la nube.");
+                cleanupCloudSocket();
+                return;
+              }
+            }
+          } catch {}
+          startCloudSocket().catch(() => {});
         }, loggedOut ? 1200 : 2500);
       }
     });
@@ -492,18 +515,21 @@ async function startCloudSocket(): Promise<void> {
 export async function ensureCloudWhatsAppEngine(waitMs = 5500) {
   const st = getCloudState();
 
-  // Check if an external dedicated worker updated WA_BOT_STATUS within the last 10 seconds and already has a valid QR or connection
+  // Check if an external dedicated local worker updated WA_BOT_STATUS within the last 45 seconds
   try {
     const existing = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
     if (existing?.value) {
       const parsed = JSON.parse(existing.value);
       const ageMs = parsed.updatedAt ? Date.now() - new Date(parsed.updatedAt).getTime() : 999999;
       if (
-        ageMs < 10000 &&
+        ageMs < 45000 &&
         parsed.mode !== "cloud" &&
-        (parsed.connected || parsed.qr) &&
         !parsed.pendingReset
       ) {
+        if (st.sock) {
+          cleanupCloudSocket();
+          st.isConnected = false;
+        }
         return parsed;
       }
     }
