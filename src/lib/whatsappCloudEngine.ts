@@ -515,16 +515,20 @@ async function startCloudSocket(): Promise<void> {
 export async function ensureCloudWhatsAppEngine(waitMs = 5500) {
   const st = getCloudState();
 
-  // Check if an external dedicated local worker updated WA_BOT_STATUS within the last 45 seconds
+  // Check if an external dedicated local worker is healthy (connected or showing QR) within the last 45 seconds
   try {
     const existing = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
     if (existing?.value) {
       const parsed = JSON.parse(existing.value);
       const ageMs = parsed.updatedAt ? Date.now() - new Date(parsed.updatedAt).getTime() : 999999;
+      const lastConnAgeMs = parsed.lastConnected
+        ? Date.now() - new Date(parsed.lastConnected).getTime()
+        : 999999;
       if (
         ageMs < 45000 &&
         parsed.mode !== "cloud" &&
-        !parsed.pendingReset
+        !parsed.pendingReset &&
+        (parsed.connected === true || Boolean(parsed.qr) || lastConnAgeMs < 60000)
       ) {
         if (st.sock) {
           cleanupCloudSocket();

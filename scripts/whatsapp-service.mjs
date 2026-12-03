@@ -416,9 +416,20 @@ function scheduleReconnect(delayMs = 2500) {
   if (reconnectTimer) clearTimeout(reconnectTimer);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
-    startWhatsAppBot();
+    startWhatsAppBot().catch((err) => {
+      addLog(`⚠️ Error iniciando bot (${err?.message || err}). Reintentando en 5s...`);
+      scheduleReconnect(5000);
+    });
   }, delayMs);
 }
+
+// Auto-recuperación: si el socket se queda caído sin QR ni temporizador activo (p. ej. tras suspensión de Windows), reconectar automáticamente
+setInterval(() => {
+  if (!isShuttingDown && !isWhatsAppConnected && !latestQrDataUrl && !reconnectTimer) {
+    addLog("🔄 Watchdog interno: socket inactivo detectado. Reconectando automáticamente...");
+    scheduleReconnect(1500);
+  }
+}, 30000);
 
 async function startWhatsAppBot() {
   if (isShuttingDown) return;
@@ -429,16 +440,25 @@ async function startWhatsAppBot() {
   console.log(`🏛️ INICIANDO BOT DE WHATSAPP IKAL CHUKUM - SOFÍA (SOCKET #${mySocketId})`);
   console.log("==========================================================");
 
-  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
-  let version;
+  let state, saveCreds, version;
   try {
-    const waWeb = await fetchLatestWaWebVersion({});
-    version = waWeb.version;
-    addLog(`🌐 Usando versión live de WhatsApp Web: ${version.join(".")}`);
-  } catch {
-    const fallback = await fetchLatestBaileysVersion();
-    version = fallback.version;
-    addLog(`🌐 Usando versión fallback de Baileys: ${version.join(".")}`);
+    const authRes = await useMultiFileAuthState(AUTH_DIR);
+    state = authRes.state;
+    saveCreds = authRes.saveCreds;
+
+    try {
+      const waWeb = await fetchLatestWaWebVersion({});
+      version = waWeb.version;
+      addLog(`🌐 Usando versión live de WhatsApp Web: ${version.join(".")}`);
+    } catch {
+      const fallback = await fetchLatestBaileysVersion();
+      version = fallback.version;
+      addLog(`🌐 Usando versión fallback de Baileys: ${version.join(".")}`);
+    }
+  } catch (initErr) {
+    addLog(`⚠️ Error temporal al preparar sesión/versión (${initErr?.message || initErr}). Reintentando en 5s...`);
+    scheduleReconnect(5000);
+    return;
   }
 
   if (mySocketId !== activeSocketId || isShuttingDown) return;
