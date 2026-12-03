@@ -169,10 +169,13 @@ export default async function Home() {
         {/* Top Header */}
         <div className="page-header">
           <div>
-            <h1 style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.5px', marginBottom: '6px' }}>
+            <div className="chukum-micro-label" style={{ color: 'var(--primary-sage)', marginBottom: '8px' }}>
+              CONTROL DE ALMACÉN • IKAL CHUKUM
+            </div>
+            <h1 style={{ fontSize: '2.35rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.02em', marginBottom: '6px' }}>
               Control de Bodega
             </h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', fontWeight: 500 }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.98rem', fontWeight: 500 }}>
               Encargado de: <strong style={{ color: 'var(--primary-sage)' }}>{userWarehouseName}</strong>. Gestión de almacén y despachos.
             </p>
           </div>
@@ -190,56 +193,60 @@ export default async function Home() {
           </div>
         </div>
 
-        {/* KPI Cards Grid */}
+        {/* Iconic 4-Tone Textured Chukum KPI Cards */}
         <div className="kpi-grid">
-          
-          {/* Metric 1 */}
-          <div className="glass-card" style={{ padding: '28px', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-              <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Por Preparar / Surtir</span>
-              <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(29, 128, 136, 0.1)', color: 'var(--primary-teal)' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-              </div>
+
+          {/* Metric 1 — Natural Chukum Sand */}
+          <Link href="/pedidos" style={{ textDecoration: 'none' }} className="chukum-kpi-card chukum-kpi-sand">
+            <div className="chukum-micro-label" style={{ color: '#3F4B43' }}>
+              POR PREPARAR / SURTIR
             </div>
-            <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px', letterSpacing: '-1px' }}>
+            <div className="chukum-kpi-value" style={{ color: '#13211E' }}>
               {pendingOrdersCount}
             </div>
-            <span style={{ fontSize: '0.85rem', color: 'var(--primary-sage)', fontWeight: 600 }}>
-              Requieren atención en Kanban
+            <span style={{ fontSize: '0.82rem', color: '#2F3D37', fontWeight: 600 }}>
+              Requieren atención en despacho
             </span>
-          </div>
+          </Link>
 
-          {/* Metric 2 */}
-          <div className="glass-card" style={{ padding: '28px', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-              <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Enviados / En Camino</span>
-              <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(164, 189, 145, 0.15)', color: 'var(--primary-sage)' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-              </div>
+          {/* Metric 2 — Warm Travertine */}
+          <Link href="/pedidos" style={{ textDecoration: 'none' }} className="chukum-kpi-card chukum-kpi-travertine">
+            <div className="chukum-micro-label" style={{ color: '#3F4B43' }}>
+              ENVIADOS / EN CAMINO
             </div>
-            <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px', letterSpacing: '-1px' }}>
+            <div className="chukum-kpi-value" style={{ color: '#13211E' }}>
               {shippedOrdersCount}
             </div>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
+            <span style={{ fontSize: '0.82rem', color: '#2F3D37', fontWeight: 600 }}>
               Salidas físicas registradas
             </span>
-          </div>
+          </Link>
 
-          {/* Metric 3 */}
-          <div className="glass-card" style={{ padding: '28px', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-              <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Stock Bajo Mínimo</span>
-              <div style={{ padding: '8px', borderRadius: '10px', background: lowStockCount > 0 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(164, 189, 145, 0.15)', color: lowStockCount > 0 ? '#ef4444' : 'var(--primary-sage)' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              </div>
+          {/* Metric 3 — Mineral Mist / Terracotta Alert */}
+          <Link href="/inventario" style={{ textDecoration: 'none' }} className={`chukum-kpi-card ${lowStockCount > 0 ? 'chukum-kpi-terracotta' : 'chukum-kpi-mist'}`}>
+            <div className="chukum-micro-label" style={{ color: lowStockCount > 0 ? '#5C261D' : '#3F4B43' }}>
+              STOCK BAJO MÍNIMO
             </div>
-            <div style={{ fontSize: '2.5rem', fontWeight: 800, color: lowStockCount > 0 ? '#ef4444' : '#ffffff', marginBottom: '8px', letterSpacing: '-1px' }}>
+            <div className="chukum-kpi-value" style={{ color: lowStockCount > 0 ? '#3E140D' : '#13211E' }}>
               {lowStockCount}
             </div>
-            <span style={{ fontSize: '0.85rem', color: lowStockCount > 0 ? '#ef4444' : 'var(--text-secondary)', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.82rem', color: lowStockCount > 0 ? '#5C261D' : '#2F3D37', fontWeight: 600 }}>
               {lowStockCount > 0 ? "Requiere reabastecimiento" : "Niveles saludables"}
             </span>
-          </div>
+          </Link>
+
+          {/* Metric 4 — Deep Cenote Teal */}
+          <Link href="/inventario" style={{ textDecoration: 'none' }} className="chukum-kpi-card chukum-kpi-cenote">
+            <div className="chukum-micro-label" style={{ color: '#A5BF92' }}>
+              SEDE ASIGNADA
+            </div>
+            <div className="chukum-kpi-value" style={{ fontSize: '1.55rem', color: '#F4F0E7', margin: '12px 0 8px 0' }}>
+              {userWarehouseName}
+            </div>
+            <span style={{ fontSize: '0.82rem', color: 'rgba(244, 240, 231, 0.78)', fontWeight: 500 }}>
+              Inventario y control de salidas →
+            </span>
+          </Link>
 
         </div>
 
@@ -442,11 +449,14 @@ export default async function Home() {
       {/* Top Header */}
       <div className="page-header">
         <div>
-          <h1 style={{ fontSize: '2.4rem', fontWeight: 800, color: 'var(--text-main)', letterSpacing: '-0.5px', marginBottom: '6px' }}>
+          <div className="chukum-micro-label" style={{ color: 'var(--primary-sage)', marginBottom: '8px' }}>
+            OPERACIÓN EN TIEMPO REAL • IKAL CHUKUM
+          </div>
+          <h1 style={{ fontSize: '2.35rem', fontWeight: 700, color: 'var(--text-main)', letterSpacing: '-0.02em', marginBottom: '6px' }}>
             Panel de Operaciones
           </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', fontWeight: 500 }}>
-            Bienvenido de vuelta. Aquí está el estado de IkalChukum al día de hoy.
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.98rem', fontWeight: 500 }}>
+            Bienvenido de vuelta. Estado general de cotizaciones, pedidos y bodegas al día de hoy.
           </p>
         </div>
         <div className="page-header-actions">
@@ -457,64 +467,67 @@ export default async function Home() {
           </Link>
           <Link href="/cotizaciones" style={{ textDecoration: 'none' }}>
             <button className="btn-premium btn-primary-teal">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px' }}><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               Nueva Cotización
             </button>
           </Link>
         </div>
       </div>
 
-      {/* KPI Cards Grid */}
+      {/* Iconic 4-Tone Textured Chukum KPI Strip (matching ikalchukum.com) */}
       <div className="kpi-grid">
-        
-        {/* Metric 1 */}
-        <div className="glass-card" style={{ padding: '28px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Cotizaciones Pendientes</span>
-            <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(29, 128, 136, 0.1)', color: 'var(--primary-teal)' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-            </div>
+
+        {/* Metric 1 — Natural Chukum Sand (#DAC8B0) */}
+        <Link href="/cotizaciones" style={{ textDecoration: 'none' }} className="chukum-kpi-card chukum-kpi-sand">
+          <div className="chukum-micro-label" style={{ color: '#473D31' }}>
+            COTIZACIONES PENDIENTES
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px', letterSpacing: '-1px' }}>
+          <div className="chukum-kpi-value" style={{ color: '#13211E' }}>
             {pendingQuotesCount}
           </div>
-          <span style={{ fontSize: '0.85rem', color: 'var(--primary-sage)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
-            Activas en el embudo
+          <span style={{ fontSize: '0.82rem', color: '#352D23', fontWeight: 600 }}>
+            Activas en el embudo comercial
           </span>
-        </div>
+        </Link>
 
-        {/* Metric 2 */}
-        <div className="glass-card" style={{ padding: '28px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Pedidos Activos</span>
-            <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(164, 189, 145, 0.15)', color: 'var(--primary-sage)' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-            </div>
+        {/* Metric 2 — Warm Travertine / Caliza (#D6D1B8) */}
+        <Link href="/pedidos" style={{ textDecoration: 'none' }} className="chukum-kpi-card chukum-kpi-travertine">
+          <div className="chukum-micro-label" style={{ color: '#424234' }}>
+            PEDIDOS ACTIVOS
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#ffffff', marginBottom: '8px', letterSpacing: '-1px' }}>
+          <div className="chukum-kpi-value" style={{ color: '#13211E' }}>
             {activeOrdersCount}
           </div>
-          <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
-            Listos para envío y picking
+          <span style={{ fontSize: '0.82rem', color: '#313226', fontWeight: 600 }}>
+            Listos para surtido y envío
           </span>
-        </div>
+        </Link>
 
-        {/* Metric 3 */}
-        <div className="glass-card" style={{ padding: '28px', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Alertas de Inventario</span>
-            <div style={{ padding: '8px', borderRadius: '10px', background: lowStockCount > 0 ? 'rgba(239, 68, 68, 0.1)' : 'rgba(164, 189, 145, 0.15)', color: lowStockCount > 0 ? '#ef4444' : 'var(--primary-sage)' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-            </div>
+        {/* Metric 3 — Mineral Mist / Terracotta Alert */}
+        <Link href="/inventario" style={{ textDecoration: 'none' }} className={`chukum-kpi-card ${lowStockCount > 0 ? 'chukum-kpi-terracotta' : 'chukum-kpi-mist'}`}>
+          <div className="chukum-micro-label" style={{ color: lowStockCount > 0 ? '#5C261D' : '#3A4642' }}>
+            ALERTAS DE INVENTARIO
           </div>
-          <div style={{ fontSize: '2.5rem', fontWeight: 800, color: lowStockCount > 0 ? '#ef4444' : '#ffffff', marginBottom: '8px', letterSpacing: '-1px' }}>
+          <div className="chukum-kpi-value" style={{ color: lowStockCount > 0 ? '#3E140D' : '#13211E' }}>
             {lowStockCount}
           </div>
-          <span style={{ fontSize: '0.85rem', color: lowStockCount > 0 ? '#ef4444' : 'var(--text-secondary)', fontWeight: 600 }}>
-            {lowStockCount > 0 ? "Bajo el umbral de seguridad" : "Inventario óptimo"}
+          <span style={{ fontSize: '0.82rem', color: lowStockCount > 0 ? '#5C261D' : '#2C3834', fontWeight: 600 }}>
+            {lowStockCount > 0 ? "Bajo el umbral de seguridad" : "Inventario óptimo en bodegas"}
           </span>
-        </div>
+        </Link>
+
+        {/* Metric 4 — Deep Cenote Teal (#1A4A48) */}
+        <Link href="/sofia" style={{ textDecoration: 'none' }} className="chukum-kpi-card chukum-kpi-cenote">
+          <div className="chukum-micro-label" style={{ color: '#A5BF92' }}>
+            ATENCIÓN A PROYECTOS
+          </div>
+          <div className="chukum-kpi-value" style={{ fontSize: '1.75rem', color: '#F4F0E7', margin: '12px 0 8px 0' }}>
+            México & EE.UU.
+          </div>
+          <span style={{ fontSize: '0.82rem', color: 'rgba(244, 240, 231, 0.80)', fontWeight: 500 }}>
+            Asesoría directa Sofía IA y WhatsApp →
+          </span>
+        </Link>
 
       </div>
 

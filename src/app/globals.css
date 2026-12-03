@@ -1,27 +1,48 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jura:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --primary-teal: #1D8088; /* Brand default teal */
-  --primary-sage: #A4BD91; /* Brand default sage green */
-  
-  /* Dark Theme Palette (Default) */
-  --bg-app: #10191B; /* Default desaturated dashboard background */
-  --bg-sidebar: #0b1113;
-  --bg-card: #191D21; /* Solid neutral dark card color */
-  --bg-card-hover: #1f242a;
-  
-  --border-color: rgba(255, 255, 255, 0.05); /* Neutral border for cards */
-  --border-color-hover: rgba(29, 128, 136, 0.35);
-  
-  --text-main: #f3f4f6;
-  --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
-  
-  --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 12px 24px -8px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 20px rgba(29, 128, 136, 0.2);
-  
+  /* ==========================================================================
+     IKAL CHUKUM — ARCHITECTURAL CENOTE & CHUKUM DESIGN SYSTEM
+     (Matched directly to ikalchukum.com visual identity)
+     ========================================================================== */
+  --primary-teal: #246A66;       /* Cenote deep teal accent */
+  --primary-teal-dark: #184745;  /* Active cenote panel surface */
+  --primary-sage: #A5BF92;       /* Signature sage green pill ("Cotizar mi proyecto") */
+  --primary-sage-hover: #B6CCA5;
+
+  /* Natural Chukum Mineral Surfaces */
+  --chukum-sand: #DAC8B0;        /* Natural Chukum plaster */
+  --chukum-travertine: #D6D1B8;  /* Warm Yucatan limestone */
+  --chukum-mist: #CED6D1;        /* Cenote mineral mist */
+  --chukum-cream: #F2EDE4;       /* Warm bone/ivory ink */
+
+  /* Deep Cenote Architectural Dark Canvas */
+  --bg-app: #0E1B19;             /* Deep cenote pine slate */
+  --bg-sidebar: #0A1412;         /* Deep obsidian cenote */
+  --bg-card: #12211E;            /* Matte architectural dark card */
+  --bg-card-hover: #172B27;
+  --bg-surface-elevated: #152623;
+
+  --border-color: rgba(236, 232, 221, 0.10);
+  --border-color-strong: rgba(236, 232, 221, 0.20);
+  --border-color-hover: rgba(165, 191, 146, 0.38);
+
+  --text-main: #F2EDE4;
+  --text-secondary: #B0BEB8;
+  --text-muted: #798B85;
+  --text-ink-dark: #121E1C;
+  --text-ink-muted: #3A4B46;
+
+  --shadow-sm: 0 4px 14px -2px rgba(4, 10, 9, 0.35);
+  --shadow-md: 0 18px 36px -12px rgba(4, 10, 9, 0.55);
+  --shadow-glow: 0 0 24px rgba(165, 191, 146, 0.18);
+  --shadow-sage-pill: 0 8px 26px rgba(165, 191, 146, 0.28);
+
+  --font-display: 'Jura', 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Subtle SVG mineral noise data URI for authentic Chukum plaster texture */
+  --chukum-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
 }
 
 * {
@@ -37,10 +58,25 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
 }
 
 body::before {
   display: none;
+}
+
+/* Micro uppercase architectural labels (like "DE CERCA", "PRESENTACIÓN POR KIT") */
+.chukum-micro-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.8;
 }
 
 /* Layout System */
@@ -50,20 +86,20 @@ body::before {
   position: relative;
 }
 
-/* Premium Sidebar */
+/* Architectural Cenote Sidebar */
 .sidebar {
-  width: 280px;
+  width: 272px;
   height: 100vh;
   position: sticky;
   top: 0;
-  background-color: rgba(9, 13, 22, 0.75);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  background-color: rgba(10, 20, 18, 0.90);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border-right: 1px solid var(--border-color);
-  padding: 32px 24px;
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
   flex-shrink: 0;
   z-index: 50;
   overflow-y: auto;
@@ -78,22 +114,25 @@ body::before {
 .brand-logo {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--primary-teal) 0%, var(--primary-sage) 100%);
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary-teal-dark) 0%, var(--primary-sage) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 1.25rem;
-  color: #080b11;
-  box-shadow: 0 4px 12px rgba(29, 128, 136, 0.3);
+  color: var(--text-ink-dark);
+  box-shadow: 0 6px 16px rgba(24, 71, 69, 0.35);
 }
 
 .brand-name {
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  background: linear-gradient(135deg, #ffffff 0%, #a4bd91 100%);
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #F4F0E7 0%, #A5BF92 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -101,7 +140,7 @@ body::before {
 .nav-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .nav-link {
@@ -110,39 +149,42 @@ body::before {
   gap: 12px;
   color: var(--text-secondary);
   text-decoration: none;
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-weight: 500;
-  font-size: 0.95rem;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.93rem;
+  letter-spacing: 0.02em;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid transparent;
 }
 
 .nav-link:hover {
-  color: var(--text-main);
-  background-color: rgba(255, 255, 255, 0.02);
-  border-color: rgba(255, 255, 255, 0.03);
+  color: var(--chukum-cream);
+  background-color: rgba(242, 237, 228, 0.05);
+  border-color: rgba(242, 237, 228, 0.12);
 }
 
 .nav-link.active {
-  color: #ffffff;
-  background: linear-gradient(135deg, rgba(29, 128, 136, 0.15) 0%, rgba(29, 128, 136, 0.05) 100%);
-  border-color: rgba(29, 128, 136, 0.25);
-  box-shadow: var(--shadow-glow);
+  color: var(--chukum-cream);
+  background: linear-gradient(135deg, #184745 0%, #133937 100%);
+  border-color: rgba(165, 191, 146, 0.38);
+  box-shadow: 0 8px 22px rgba(9, 25, 24, 0.55), inset 0 1px 0 rgba(242, 237, 228, 0.12);
 }
 
 .nav-link svg {
-  opacity: 0.7;
+  opacity: 0.78;
   transition: opacity 0.25s;
 }
 
-.nav-link:hover svg, .nav-link.active svg {
+.nav-link:hover svg,
+.nav-link.active svg {
   opacity: 1;
 }
 
 .sidebar-footer {
   margin-top: auto;
-  padding-top: 24px;
+  padding-top: 18px;
   border-top: 1px solid var(--border-color);
   display: flex;
   align-items: center;
@@ -153,12 +195,14 @@ body::before {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(29, 128, 136, 0.2), rgba(164, 189, 145, 0.2));
-  border: 1.5px solid var(--border-color-hover);
+  background: linear-gradient(135deg, rgba(24, 71, 69, 0.75), rgba(165, 191, 146, 0.28));
+  border: 1.5px solid rgba(165, 191, 146, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  color: var(--chukum-cream);
+  flex-shrink: 0;
 }
 
 .user-info {
@@ -167,20 +211,23 @@ body::before {
 }
 
 .user-name {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  color: var(--text-main);
+  color: var(--chukum-cream);
 }
 
 .user-role {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary-sage);
 }
 
 /* Main Content Area */
 .main-content {
   flex: 1;
-  padding: 40px 48px;
+  padding: 32px 44px 48px 44px;
   overflow-y: auto;
   max-width: 1600px;
   margin: 0 auto;
@@ -188,101 +235,286 @@ body::before {
   min-width: 0;
 }
 
-/* Premium UI Elements */
+/* Architectural Cenote Panel Cards (matching dark cards in ikalchukum.com) */
 .glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: linear-gradient(180deg, rgba(19, 34, 31, 0.92) 0%, rgba(15, 28, 25, 0.95) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border-color);
-  border-radius: 20px;
-  box-shadow: 
-    0 4px 30px rgba(0, 0, 0, 0.4), 
-    inset 0 1px 1px rgba(255, 255, 255, 0.05);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 22px;
+  box-shadow:
+    0 14px 36px -14px rgba(4, 10, 9, 0.65),
+    inset 0 1px 0 rgba(242, 237, 228, 0.06);
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-card:hover {
-  background: var(--bg-card-hover);
+  background: linear-gradient(180deg, rgba(23, 42, 38, 0.95) 0%, rgba(17, 32, 29, 0.97) 100%);
   border-color: var(--border-color-hover);
-  box-shadow: 
-    0 15px 35px rgba(0, 0, 0, 0.5), 
-    inset 0 1px 1px rgba(255, 255, 255, 0.1),
-    var(--shadow-glow);
-  transform: translateY(-3px);
+  box-shadow:
+    0 18px 40px -12px rgba(4, 10, 9, 0.72),
+    inset 0 1px 0 rgba(242, 237, 228, 0.1);
 }
 
-/* Buttons */
+/* ==========================================================================
+   ICONIC 4-TONE TEXTURED CHUKUM KPI CARDS (FROM IKALCHUKUM.COM)
+   ========================================================================== */
+.chukum-kpi-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 24px 26px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 158px;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.28s ease;
+  box-shadow: 0 14px 32px -12px rgba(4, 10, 9, 0.55);
+}
+
+.chukum-kpi-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--chukum-grain);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+}
+
+.chukum-kpi-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.24) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.chukum-kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 42px -12px rgba(4, 10, 9, 0.68);
+}
+
+.chukum-kpi-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Variant 1: Natural Chukum Sand (#DAC8B0) */
+.chukum-kpi-sand {
+  background: linear-gradient(135deg, #E2D1BA 0%, #D5C1A6 100%);
+  border: 1px solid rgba(255, 250, 240, 0.45);
+  color: #13211E;
+}
+
+/* Variant 2: Warm Travertine / Caliza (#D6D1B8) */
+.chukum-kpi-travertine {
+  background: linear-gradient(135deg, #DFDAC4 0%, #CFCAB0 100%);
+  border: 1px solid rgba(255, 252, 242, 0.45);
+  color: #13211E;
+}
+
+/* Variant 3: Cenote Mineral Mist (#CED6D1) */
+.chukum-kpi-mist {
+  background: linear-gradient(135deg, #DAE2DD 0%, #C6D0CB 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #13211E;
+}
+
+/* Variant 4: Deep Cenote Teal (#1A4A48) */
+.chukum-kpi-cenote {
+  background: linear-gradient(135deg, #1E5451 0%, #153D3B 100%);
+  border: 1px solid rgba(165, 191, 146, 0.35);
+  color: #F4F0E7;
+}
+
+.chukum-kpi-cenote::before {
+  mix-blend-mode: overlay;
+  opacity: 0.45;
+}
+
+/* Alert accent when stock is critical */
+.chukum-kpi-terracotta {
+  background: linear-gradient(135deg, #DFBFB2 0%, #CFA798 100%);
+  border: 1px solid rgba(255, 236, 228, 0.45);
+  color: #2A1410;
+}
+
+.chukum-kpi-value {
+  font-family: var(--font-display);
+  font-size: 2.45rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 10px 0 8px 0;
+}
+
+/* ==========================================================================
+   ARCHITECTURAL TOP NAV TRAY (MATCHING WEBSITE 3-CARD TRAY)
+   ========================================================================== */
+.cenote-nav-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  border-radius: 24px;
+  background: rgba(11, 22, 20, 0.78);
+  border: 1px solid rgba(236, 232, 221, 0.11);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 34px -14px rgba(3, 8, 7, 0.65);
+}
+
+.cenote-nav-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  text-decoration: none;
+  background: rgba(17, 30, 28, 0.85);
+  border: 1px solid rgba(236, 232, 221, 0.08);
+  color: var(--text-secondary);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 76px;
+}
+
+.cenote-nav-card:hover {
+  background: rgba(24, 52, 48, 0.72);
+  border-color: rgba(165, 191, 146, 0.32);
+  color: var(--chukum-cream);
+  transform: translateY(-2px);
+}
+
+.cenote-nav-card.active {
+  background: linear-gradient(135deg, #1B4E4C 0%, #143D3B 100%);
+  border-color: rgba(165, 191, 146, 0.48);
+  color: #F4F0E7;
+  box-shadow: 0 10px 24px -6px rgba(10, 32, 30, 0.75), inset 0 1px 0 rgba(242, 237, 228, 0.16);
+}
+
+.cenote-nav-icon-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(242, 237, 228, 0.07);
+  border: 1px solid rgba(242, 237, 228, 0.12);
+  transition: all 0.25s ease;
+}
+
+.cenote-nav-card.active .cenote-nav-icon-circle {
+  background: rgba(165, 191, 146, 0.22);
+  border-color: rgba(165, 191, 146, 0.45);
+  color: var(--primary-sage) !important;
+}
+
+/* ==========================================================================
+   PILL BUTTONS (EXACT IKALCHUKUM.COM STYLE)
+   ========================================================================== */
 .btn-premium {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 0.95rem;
+  padding: 11px 24px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid transparent;
+  text-decoration: none;
 }
 
+/* Primary CTA Pill: Soft Sage Green (#A5BF92) with Deep Cenote Ink (#0E1B19) */
 .btn-primary-teal {
-  background: linear-gradient(135deg, var(--primary-teal) 0%, #156066 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(29, 128, 136, 0.3);
+  background: linear-gradient(135deg, #A9C396 0%, #96B383 100%);
+  color: #0E1B19 !important;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: var(--shadow-sage-pill);
 }
 
 .btn-primary-teal:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(29, 128, 136, 0.45);
-  background: linear-gradient(135deg, #2497a0 0%, var(--primary-teal) 100%);
+  background: linear-gradient(135deg, #B9D1A8 0%, #A5BF92 100%);
+  box-shadow: 0 10px 30px rgba(165, 191, 146, 0.38);
 }
 
+/* Secondary Ghost Pill: Translucent Charcoal with Warm Hairline Border */
 .btn-secondary-sage {
-  background: linear-gradient(135deg, rgba(164, 189, 145, 0.15) 0%, rgba(164, 189, 145, 0.05) 100%);
-  border: 1px solid rgba(164, 189, 145, 0.25);
-  color: var(--primary-sage);
+  background: rgba(242, 237, 228, 0.05);
+  border: 1px solid rgba(242, 237, 228, 0.24);
+  color: var(--chukum-cream);
 }
 
 .btn-secondary-sage:hover {
-  background: linear-gradient(135deg, rgba(164, 189, 145, 0.25) 0%, rgba(164, 189, 145, 0.1) 100%);
-  border-color: rgba(164, 189, 145, 0.4);
+  background: rgba(242, 237, 228, 0.12);
+  border-color: rgba(165, 191, 146, 0.55);
   transform: translateY(-2px);
 }
 
-/* Badge statuses */
+/* Cenote Deep Teal Floating Pill (like "Cotizar por WhatsApp") */
+.btn-cenote-pill {
+  background: linear-gradient(135deg, #1E5450 0%, #16413E 100%);
+  border: 1px solid rgba(165, 191, 146, 0.32);
+  color: #F4F0E7;
+  box-shadow: 0 10px 24px rgba(8, 28, 26, 0.55);
+}
+
+.btn-cenote-pill:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #24645F 0%, #1B4E4A 100%);
+  border-color: rgba(165, 191, 146, 0.55);
+}
+
+/* Badge statuses — Organic Pill Style */
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.3px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 
 .badge-approved {
-  background: rgba(164, 189, 145, 0.1);
-  color: var(--primary-sage);
-  border: 1px solid rgba(164, 189, 145, 0.2);
+  background: rgba(165, 191, 146, 0.15);
+  color: #B6CCA5;
+  border: 1px solid rgba(165, 191, 146, 0.34);
 }
 
 .badge-pending {
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  background: rgba(218, 200, 176, 0.14);
+  color: #E2C8A5;
+  border: 1px solid rgba(218, 200, 176, 0.34);
 }
 
 .badge-delivered {
-  background: rgba(29, 128, 136, 0.1);
-  color: var(--primary-teal);
-  border: 1px solid rgba(29, 128, 136, 0.2);
+  background: rgba(36, 106, 102, 0.22);
+  color: #7ED4CD;
+  border: 1px solid rgba(126, 212, 205, 0.34);
+}
+
+.badge-draft {
+  background: rgba(206, 214, 209, 0.12);
+  color: #CFD8D3;
+  border: 1px solid rgba(206, 214, 209, 0.28);
 }
 
 .badge-cancelled {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(224, 108, 95, 0.14);
+  color: #F29C91;
+  border: 1px solid rgba(224, 108, 95, 0.32);
 }
 
 /* Animations */
@@ -303,45 +535,57 @@ body::before {
 
 .premium-table th {
   text-align: left;
-  padding: 16px;
-  font-size: 0.85rem;
+  padding: 14px 16px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 700;
   border-bottom: 1px solid var(--border-color);
 }
 
 .premium-table td {
-  padding: 16px;
+  padding: 15px 16px;
   font-size: 0.9rem;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid rgba(236, 232, 221, 0.06);
+  color: var(--text-main);
+}
+
+.premium-table tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+.premium-table tbody tr:hover {
+  background-color: rgba(165, 191, 146, 0.04);
 }
 
 .premium-table tr:last-child td {
   border-bottom: none;
 }
 
-/* Custom Scrollbar Styles for Premium Look */
+/* Custom Scrollbar Styles */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(12, 15, 23, 0.5);
+  background: rgba(10, 20, 18, 0.65);
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(218, 200, 176, 0.18);
   border-radius: 10px;
-  border: 2px solid rgba(12, 15, 23, 0.5);
+  border: 2px solid rgba(10, 20, 18, 0.65);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(29, 128, 136, 0.6);
+  background: rgba(165, 191, 146, 0.55);
 }
 
-/* Print View Layout Overrides */
+/* Print View Layout Overrides — Untouched clean white printing */
 .layout-container.is-print-view {
   background-color: #f3f4f6 !important;
   background-image: none !important;
@@ -382,12 +626,13 @@ body::before {
    RESPONSIVE DESIGN RULES FOR MOBILE AND TABLET
    ========================================================================== */
 
-/* Mobile Header for top bar navigation */
+/* Mobile Header */
 .mobile-header {
   display: none;
-  background-color: var(--bg-sidebar);
+  background-color: rgba(10, 20, 18, 0.96);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-color);
-  padding: 16px 20px;
+  padding: 14px 18px;
   align-items: center;
   justify-content: space-between;
   position: sticky;
@@ -396,23 +641,22 @@ body::before {
 }
 
 .menu-toggle-btn {
-  background: none;
-  border: none;
-  color: var(--text-main);
+  background: rgba(242, 237, 228, 0.05);
+  border: 1px solid rgba(242, 237, 228, 0.14);
+  color: var(--chukum-cream);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 999px;
   transition: background-color 0.2s;
 }
 
 .menu-toggle-btn:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(165, 191, 146, 0.15);
 }
 
-/* Sidebar slide-out drawer close button */
 .sidebar-close-btn {
   display: none;
   background: none;
@@ -426,10 +670,9 @@ body::before {
 }
 
 .sidebar-close-btn:hover {
-  color: var(--text-main);
+  color: var(--chukum-cream);
 }
 
-/* Dark backdrop overlay when drawer is open */
 .sidebar-overlay {
   display: none;
   position: fixed;
@@ -437,9 +680,9 @@ body::before {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background-color: rgba(4, 10, 9, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   z-index: 45;
 }
 
@@ -452,26 +695,27 @@ body::before {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
   gap: 20px;
 }
 
 .page-header-actions {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 /* Layout classes default styles (desktop) */
 .dashboard-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 32px;
+  gap: 28px;
 }
 
 .quote-form-layout {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 32px;
+  gap: 28px;
 }
 
 .grid-2-col {
@@ -498,15 +742,15 @@ body::before {
 }
 
 .modal-content-card {
-  background: rgba(18, 24, 38, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  background: linear-gradient(180deg, #132320 0%, #0E1B19 100%);
+  border: 1px solid rgba(236, 232, 221, 0.14);
+  border-radius: 24px;
   width: 100%;
   max-width: 500px;
   padding: 32px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  color: #ffffff;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  box-shadow: 0 28px 60px -14px rgba(4, 10, 9, 0.78);
+  color: var(--chukum-cream);
+  font-family: var(--font-sans);
 }
 
 /* Layout adjustments on medium-to-small screens */
@@ -515,7 +759,7 @@ body::before {
     grid-template-columns: 1fr !important;
     gap: 24px !important;
   }
-  
+
   .quote-form-layout {
     grid-template-columns: 1fr !important;
     gap: 24px !important;
@@ -541,7 +785,7 @@ body::before {
     height: 100vh;
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 12px 0 34px rgba(4, 10, 9, 0.65);
     z-index: 50;
   }
 
@@ -554,7 +798,7 @@ body::before {
   }
 
   .main-content {
-    padding: 24px 16px;
+    padding: 20px 16px 36px 16px;
   }
 
   .page-header {
@@ -565,11 +809,11 @@ body::before {
   }
 
   .page-header h1 {
-    font-size: 1.8rem !important;
+    font-size: 1.75rem !important;
   }
 
   .page-header p {
-    font-size: 0.95rem !important;
+    font-size: 0.92rem !important;
   }
 
   .page-header-actions {
@@ -614,73 +858,84 @@ body::before {
   }
 
   .modal-content-card {
-    padding: 20px !important;
+    padding: 22px !important;
+  }
+
+  .cenote-nav-tray {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    border-radius: 18px !important;
+  }
+
+  .cenote-nav-card {
+    padding: 10px 10px !important;
+    min-height: 64px !important;
+    border-radius: 13px !important;
   }
 }
 
-/* Fix select options styling for dark mode */
+/* Fix select options styling for dark cenote mode */
 select {
   color-scheme: dark !important;
 }
 select option {
-  background-color: #0c0f17 !important;
-  color: #ffffff !important;
+  background-color: #0E1B19 !important;
+  color: #F2EDE4 !important;
 }
 
-/* Top navigation tab cards styling */
-.top-nav-3d-card-wrapper {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(165, 191, 146, 0.55) !important;
+  box-shadow: 0 0 0 3px rgba(165, 191, 146, 0.14) !important;
+  outline: none;
 }
 
-.top-nav-3d-button:hover .top-nav-3d-card-wrapper {
-  transform: translateY(-3px);
-  border-color: var(--border-color-hover) !important;
-  box-shadow: var(--shadow-glow) !important;
-}
-
-.top-nav-3d-button:hover .top-nav-3d-img {
-  filter: none !important;
-  transform: scale(1.02);
-}
-
-.top-nav-3d-button:hover span {
-  color: #ffffff !important;
+.logout-btn:hover {
+  background: rgba(224, 108, 95, 0.14) !important;
+  border-color: rgba(224, 108, 95, 0.36) !important;
+  color: #F6B2A9 !important;
 }
 
 /* ==========================================================================
    KPI GRIDS & RESPONSIVE SCROLLABLE TABLES
    ========================================================================== */
-
-/* Custom responsive grids for dashboard and quotes */
 .kpi-grid {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
-  gap: 20px !important;
-  margin-bottom: 30px !important;
+  gap: 18px !important;
+  margin-bottom: 28px !important;
   width: 100%;
 }
 
 @media (max-width: 768px) {
-  /* Force tables to scroll on mobile instead of squeezing columns */
   .premium-table {
     min-width: 850px !important;
   }
-  
-  /* Make KPI grids show 2 columns on mobile instead of stacking vertically */
+
   .kpi-grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 12px !important;
     margin-bottom: 20px !important;
   }
 
-  /* Make responsive side-by-side grids stack vertically on mobile */
+  .chukum-kpi-card {
+    padding: 18px 16px !important;
+    min-height: 132px !important;
+  }
+
+  .chukum-kpi-value {
+    font-size: 1.85rem !important;
+  }
+
   .grid-responsive {
     grid-template-columns: 1fr !important;
     gap: 20px !important;
   }
 
   .top-nav-tabs-container {
-    padding: 16px 16px 0px 16px !important;
+    padding: 14px 16px 0px 16px !important;
   }
 
   .sofia-desktop-contacts {
@@ -708,6 +963,4 @@ select option {
 .nav-link:hover .nav-icon-wrapper,
 .nav-link.active .nav-icon-wrapper {
   opacity: 1 !important;
-  filter: drop-shadow(0 0 6px currentColor);
 }
-

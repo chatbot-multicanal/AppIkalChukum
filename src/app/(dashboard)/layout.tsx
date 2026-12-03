@@ -6,16 +6,16 @@ import Link from "next/link";
 import "../globals.css";
 import { getPendingFreightCountAction } from "@/app/(dashboard)/cotizaciones/actions";
 
-const SEGMENTS: Record<string, { color: string; bg: string }> = {
-  "/": { color: "#1D8088", bg: "#10191B" },          // Dashboard (Turquesa #1D8088 -> #10191B)
-  "/clientes": { color: "#A4BD91", bg: "#151A14" },    // Clientes (Verde salvia #A4BD91 -> #151A14)
-  "/cotizaciones": { color: "#D5C3A5", bg: "#1B1813" },// Cotizaciones (Arena #D5C3A5 -> #1B1813)
-  "/pedidos": { color: "#287A94", bg: "#10171B" },     // Pedidos (Azul petróleo #287A94 -> #10171B)
-  "/inventario": { color: "#5F8C74", bg: "#111915" },  // Inventario (Verde profundo #5F8C74 -> #111915)
-  "/comisiones": { color: "#C3A15E", bg: "#1B1811" },  // Comisiones (Dorado apagado #C3A15E -> #1B1811)
-  "/finanzas": { color: "#4FAF8A", bg: "#101916" },    // Finanzas (Esmeralda #4FAF8A -> #101916)
-  "/sofia": { color: "#2DD4BF", bg: "#0E1818" },       // Sofía IA / Chat en Vivo (Turquesa Esmeralda #2DD4BF -> #0E1818)
-  "/respaldos": { color: "#74828C", bg: "#141719" }    // Respaldos (Gris azulado #74828C -> #141719)
+const SEGMENTS: Record<string, { color: string; bg: string; tag: string }> = {
+  "/": { color: "#A5BF92", bg: "#0E1B19", tag: "GENERAL" },             // Dashboard (Cenote & Salvia)
+  "/clientes": { color: "#A5BF92", bg: "#101D1A", tag: "CRM" },         // Clientes (Salvia)
+  "/cotizaciones": { color: "#DAC8B0", bg: "#131C19", tag: "VENTAS" },  // Cotizaciones (Chukum Natural)
+  "/pedidos": { color: "#6EB3AD", bg: "#0D1A1A", tag: "DESPACHO" },     // Pedidos (Cenote Turquesa)
+  "/inventario": { color: "#9AB88A", bg: "#0F1C18", tag: "ALMACÉN" },   // Inventario (Jade Salvia)
+  "/comisiones": { color: "#D6C49A", bg: "#141C18", tag: "EQUIPO" },    // Comisiones (Caliza Dorada)
+  "/finanzas": { color: "#7CC0A3", bg: "#0E1C19", tag: "TESORERÍA" },   // Finanzas (Esmeralda Cenote)
+  "/sofia": { color: "#7ED4CD", bg: "#0C1B1A", tag: "WHATSAPP IA" },    // Sofía IA (Turquesa Cenote)
+  "/respaldos": { color: "#B8C4BE", bg: "#101B19", tag: "SISTEMA" }     // Respaldos (Niebla Mineral)
 };
 
 const getSegmentConfig = (path: string) => {
@@ -28,18 +28,6 @@ const getSegmentConfig = (path: string) => {
   if (path.startsWith("/sofia")) return SEGMENTS["/sofia"];
   if (path.startsWith("/respaldos")) return SEGMENTS["/respaldos"];
   return SEGMENTS["/"];
-};
-
-const TAB_IMAGES: Record<string, string> = {
-  "Dashboard": "/tab-dashboard.png",
-  "Clientes": "/tab-clientes.png",
-  "Cotizaciones": "/tab-cotizaciones.png",
-  "Pedidos": "/tab-pedidos.png",
-  "Inventario": "/tab-inventario.png",
-  "Comisiones": "/tab-comisiones.png",
-  "Finanzas": "/tab-finanzas.png",
-  "Sofía IA": "/tab-clientes.png",
-  "Respaldos": "/tab-respaldos.png"
 };
 
 export default function DashboardLayout({
@@ -72,7 +60,7 @@ export default function DashboardLayout({
       getPendingFreightCountAction().then((res) => {
         setPendingFreightCount(res.count);
       });
-      
+
       const interval = setInterval(() => {
         getPendingFreightCountAction().then((res) => {
           setPendingFreightCount(res.count);
@@ -84,7 +72,7 @@ export default function DashboardLayout({
 
   const handleLogout = async () => {
     if (!confirm("¿Seguro que deseas cerrar la sesión?")) return;
-    
+
     try {
       const response = await fetch("/api/auth/logout", {
         method: "POST",
@@ -107,63 +95,63 @@ export default function DashboardLayout({
       name: "Dashboard",
       path: "/",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
       )
     },
     {
       name: "Clientes",
       path: "/clientes",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
       )
     },
     {
       name: "Cotizaciones",
       path: "/cotizaciones",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
       )
     },
     {
       name: "Pedidos",
       path: "/pedidos",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
       )
     },
     {
       name: "Inventario",
       path: "/inventario",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
       )
     },
     {
       name: "Comisiones",
       path: "/comisiones",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
       )
     },
     {
       name: "Finanzas",
       path: "/finanzas",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
       )
     },
     {
       name: "Sofía IA",
       path: "/sofia",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
       )
     },
     {
       name: "Respaldos",
       path: "/respaldos",
       icon: (
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
       )
     }
   ].filter(item => {
@@ -180,171 +168,135 @@ export default function DashboardLayout({
 
   const currentSegment = getSegmentConfig(pathname);
 
-  // Configure CSS custom properties dynamically on the container wrapper
   const customStyles = {
     position: "relative",
-    "--primary-teal": currentSegment.color,
-    "--border-color-hover": `${currentSegment.color}5a`,
-    "--shadow-glow": `0 0 20px ${currentSegment.color}44`,
+    "--border-color-hover": "rgba(165, 191, 146, 0.38)",
+    "--shadow-glow": "0 0 24px rgba(24, 71, 69, 0.45)",
     "--bg-app": currentSegment.bg
   } as React.CSSProperties;
 
   return (
     <div className="layout-container" style={customStyles}>
-      {/* Background Texture plane with Chukum texture */}
+      {/* Solid Deep Cenote Base Canvas */}
       <div style={{
         position: "fixed",
-        top: "-50px",
-        left: "-50px",
-        right: "-50px",
-        bottom: "-50px",
+        inset: 0,
+        backgroundColor: currentSegment.bg,
+        zIndex: -3,
+        pointerEvents: "none",
+        transition: "background-color 0.7s ease"
+      }} />
+
+      {/* Subtle Chukum Architectural Texture Backdrop */}
+      <div style={{
+        position: "fixed",
+        top: "-40px",
+        left: "-40px",
+        right: "-40px",
+        bottom: "-40px",
         backgroundImage: "url('/bg-chukum.jpg')",
         backgroundSize: "cover",
         backgroundPosition: "center",
-        filter: "blur(15px) contrast(1.05)",
-        opacity: 0.12, // Subtle texture showing behind the content
+        filter: "blur(24px) saturate(0.45) contrast(1.05)",
+        opacity: 0.09,
         zIndex: -2,
         pointerEvents: "none"
       }} />
 
-      {/* Solid Dynamic Background Color (which transitions smoothly) */}
+      {/* Cenote Radial Mist & Warm Limestone Rim Glow */}
       <div style={{
         position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        backgroundColor: currentSegment.bg,
-        zIndex: -3,
-        pointerEvents: "none",
-        transition: "all 0.8s ease" // Smooth fade transition between section backgrounds!
-      }} />
-      
-      {/* Dynamic Radial Glow plane */}
-      <div style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        backgroundImage: `radial-gradient(at 0% 0%, ${currentSegment.color}15 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(255, 255, 255, 0.02) 0px, transparent 50%)`,
-        zIndex: -2,
+        inset: 0,
+        backgroundImage: `
+          radial-gradient(ellipse at 12% 0%, rgba(24, 71, 69, 0.48) 0px, transparent 52%),
+          radial-gradient(ellipse at 88% 12%, rgba(165, 191, 146, 0.10) 0px, transparent 45%),
+          radial-gradient(ellipse at 100% 100%, rgba(218, 200, 176, 0.08) 0px, transparent 48%)
+        `,
+        zIndex: -1,
         pointerEvents: "none",
         transition: "all 0.8s ease"
       }} />
+
       {/* Mobile Top Header */}
       <header className="mobile-header">
-        <button 
-          onClick={() => setIsSidebarOpen(true)} 
+        <button
+          onClick={() => setIsSidebarOpen(true)}
           className="menu-toggle-btn"
           aria-label="Abrir menú"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <img src="/logo.png" alt="Logo" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
-          <span style={{ fontSize: '1.1rem', fontWeight: 800, background: 'linear-gradient(135deg, #ffffff 0%, #a4bd91 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>IkalChukum</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <img src="/logo.png" alt="Logo" style={{ width: '30px', height: '30px', objectFit: 'contain' }} />
+          <span className="brand-name" style={{ fontSize: '1.08rem' }}>IKAL CHUKUM</span>
         </div>
-        <div style={{ width: '40px' }}></div> {/* Spacer to center the brand logo */}
+        <div style={{ width: '38px' }}></div>
       </header>
 
       {/* Sidebar Drawer Overlay */}
-      <div 
-        className={`sidebar-overlay ${isSidebarOpen ? "open" : ""}`} 
+      <div
+        className={`sidebar-overlay ${isSidebarOpen ? "open" : ""}`}
         onClick={() => setIsSidebarOpen(false)}
       ></div>
 
       <aside className={`sidebar ${isSidebarOpen ? "open" : ""}`}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div className="brand-section">
-            <img src="/logo.png" alt="Logo IkalChukum" style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px' }} />
-            <span className="brand-name">IkalChukum</span>
-          </div>
-          {/* Close button on mobile */}
-          <button 
-            className="sidebar-close-btn" 
+          <Link href="/" style={{ textDecoration: 'none' }} className="brand-section">
+            <img src="/logo.png" alt="Logo IkalChukum" style={{ width: '38px', height: '38px', objectFit: 'contain', borderRadius: '10px' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              <span className="brand-name" style={{ lineHeight: 1.05 }}>IKAL CHUKUM</span>
+              <span className="chukum-micro-label" style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
+                ERP • MÉXICO & EE.UU.
+              </span>
+            </div>
+          </Link>
+          <button
+            className="sidebar-close-btn"
             onClick={() => setIsSidebarOpen(false)}
           >
             ×
           </button>
         </div>
-        
+
         <nav className="nav-group">
           {navItems.map((item) => {
-            const isActive = pathname === item.path;
+            const isActive = item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
             const itemSegment = getSegmentConfig(item.path);
-            const iconColor = itemSegment.color;
-            
-            // Define active styles based on business segment
-            let activeStyle = {};
-            if (isActive) {
-              if (item.name === "Inventario") {
-                // Sage Green Segment (Stock / Materials)
-                activeStyle = {
-                  color: "#ffffff",
-                  background: "linear-gradient(135deg, rgba(164, 189, 145, 0.18) 0%, rgba(164, 189, 145, 0.05) 100%)",
-                  borderColor: "rgba(164, 189, 145, 0.35)",
-                  boxShadow: "0 0 15px rgba(164, 189, 145, 0.2)"
-                };
-              } else if (["Finanzas", "Comisiones"].includes(item.name)) {
-                // Gold / Terracotta Segment (Finanzas / Miami)
-                activeStyle = {
-                  color: "#ffffff",
-                  background: "linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(245, 158, 11, 0.05) 100%)",
-                  borderColor: "rgba(245, 158, 11, 0.35)",
-                  boxShadow: "0 0 15px rgba(245, 158, 11, 0.2)"
-                };
-              } else if (item.name === "Respaldos") {
-                // Purple Segment (System / Admin)
-                activeStyle = {
-                  color: "#ffffff",
-                  background: "linear-gradient(135deg, rgba(167, 120, 250, 0.18) 0%, rgba(167, 120, 250, 0.05) 100%)",
-                  borderColor: "rgba(167, 120, 250, 0.35)",
-                  boxShadow: "0 0 15px rgba(167, 120, 250, 0.2)"
-                };
-              } else {
-                // Default Teal Segment (Sales / CRM / Help2Win)
-                activeStyle = {
-                  color: "#ffffff",
-                  background: "linear-gradient(135deg, rgba(29, 128, 136, 0.18) 0%, rgba(29, 128, 136, 0.05) 100%)",
-                  borderColor: "rgba(29, 128, 136, 0.35)",
-                  boxShadow: "0 0 15px rgba(29, 128, 136, 0.2)"
-                };
-              }
-            }
 
             return (
-              <Link 
-                key={item.path} 
-                href={item.path} 
+              <Link
+                key={item.path}
+                href={item.path}
                 className={`nav-link ${isActive ? "active" : ""}`}
-                style={activeStyle}
-                onClick={() => setIsSidebarOpen(false)} // Close sidebar when clicked
+                onClick={() => setIsSidebarOpen(false)}
               >
-                <span style={{ 
-                  color: iconColor, 
-                  display: 'inline-flex', 
-                  alignItems: 'center', 
-                  opacity: isActive ? 1 : 0.6,
-                  transition: 'all 0.25s ease' 
-                }} className="nav-icon-wrapper">
+                <span
+                  style={{
+                    color: isActive ? "#A5BF92" : itemSegment.color,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    opacity: isActive ? 1 : 0.72,
+                    transition: 'all 0.25s ease'
+                  }}
+                  className="nav-icon-wrapper"
+                >
                   {item.icon}
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <span>{item.name}</span>
                   {item.name === "Cotizaciones" && pendingFreightCount > 0 && (
-                    <span style={{ 
-                      background: '#ff9f43', 
-                      color: '#ffffff', 
-                      fontSize: '0.7rem', 
-                      fontWeight: 800, 
-                      padding: '2px 6px', 
-                      borderRadius: '10px', 
-                      lineHeight: '1',
+                    <span style={{
+                      background: '#DAC8B0',
+                      color: '#121E1C',
+                      fontFamily: 'var(--font-display)',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      lineHeight: '1.1',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      boxShadow: '0 2px 8px rgba(255, 159, 67, 0.4)'
                     }}>
                       {pendingFreightCount}
                     </span>
@@ -355,46 +307,62 @@ export default function DashboardLayout({
           })}
         </nav>
 
-        {/* Branding Kit Graphic */}
-        <div style={{ 
-          marginTop: 'auto', 
-          padding: '12px 0 0 0', 
-          display: 'flex', 
-          justifyContent: 'center', 
+        {/* Official Natural Kit Showcase Card (matching website presentation) */}
+        <div style={{
+          marginTop: 'auto',
+          padding: '14px 12px 12px 12px',
+          borderRadius: '18px',
+          background: 'linear-gradient(180deg, rgba(24, 71, 69, 0.25) 0%, rgba(15, 29, 27, 0.65) 100%)',
+          border: '1px solid rgba(236, 232, 221, 0.10)',
+          display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
+          gap: '8px',
           width: '100%',
-          overflow: 'hidden'
         }}>
-          <img 
-            src="/kit-chukum-neon.png" 
-            alt="Ikal Chukum Premium Neon Kit" 
-            style={{ 
-              width: '110%', 
-              maxHeight: '230px', 
+          <img
+            src="/kit-chukum.png"
+            alt="Kit Oficial Ikal Chukum"
+            style={{
+              width: '86%',
+              maxHeight: '145px',
               objectFit: 'contain',
-              filter: 'drop-shadow(0 12px 20px rgba(0,0,0,0.55))'
-            }} 
+              filter: 'drop-shadow(0 10px 18px rgba(4, 10, 9, 0.55))'
+            }}
           />
-        </div>
-
-        <div className="sidebar-footer" style={{ display: "flex", flexDirection: "column", gap: "14px", borderTop: "1px solid var(--border-color)", paddingTop: "20px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div className="avatar">👤</div>
-            <div className="user-info" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-              <span className="user-name" style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", fontWeight: 600 }}>{userName}</span>
-              <span className="user-role" style={{ fontSize: "0.75rem", color: "var(--primary-sage)", fontWeight: 700 }}>{userRole}</span>
+          <div style={{ textAlign: 'center', width: '100%', borderTop: '1px solid rgba(236, 232, 221, 0.08)', paddingTop: '8px' }}>
+            <div className="chukum-micro-label" style={{ fontSize: '0.62rem', color: '#A5BF92' }}>
+              KIT OFICIAL • 60 KG + 20 L
+            </div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+              Proporción 15 L + 5 L
             </div>
           </div>
-          <button 
+        </div>
+
+        <div className="sidebar-footer" style={{ display: "flex", flexDirection: "column", gap: "12px", borderTop: "1px solid var(--border-color)", paddingTop: "16px", marginTop: "4px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", width: "100%" }}>
+            <div className="avatar">
+              {userName && userName !== "Cargando..." ? userName.charAt(0).toUpperCase() : "I"}
+            </div>
+            <div className="user-info" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+              <span className="user-name" style={{ textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", fontWeight: 600 }}>{userName}</span>
+              <span className="user-role">{userRole}</span>
+            </div>
+          </div>
+          <button
             onClick={handleLogout}
-            style={{ 
-              background: "rgba(239, 68, 68, 0.08)", 
-              border: "1px solid rgba(239, 68, 68, 0.15)", 
-              color: "#ef4444", 
-              padding: "8px 12px", 
-              borderRadius: "10px", 
-              fontSize: "0.75rem", 
-              fontWeight: 700, 
+            style={{
+              background: "rgba(242, 237, 228, 0.04)",
+              border: "1px solid rgba(236, 232, 221, 0.14)",
+              color: "#E4A499",
+              padding: "9px 14px",
+              borderRadius: "999px",
+              fontFamily: "var(--font-display)",
+              fontSize: "0.78rem",
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
               cursor: "pointer",
               display: "flex",
               alignItems: "center",
@@ -405,104 +373,76 @@ export default function DashboardLayout({
             }}
             className="logout-btn"
           >
-            🚪 Cerrar Sesión
+            Cerrar Sesión
           </button>
         </div>
       </aside>
-      
+
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {/* Top Segment Tabs Row (Horizontal Grid) */}
-        <div style={{ 
-          padding: '40px 48px 0px 48px', 
-          maxWidth: '1600px', 
-          width: '100%', 
-          margin: '0 auto' 
+        {/* Architectural Top Module Tray (matching ikalchukum.com bordered dark tray) */}
+        <div style={{
+          padding: '28px 44px 0px 44px',
+          maxWidth: '1600px',
+          width: '100%',
+          margin: '0 auto'
         }} className="top-nav-tabs-container">
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))', 
-            gap: '12px',
-            width: '100%' 
-          }}>
+          <div className="cenote-nav-tray">
             {navItems.map((item) => {
-              const isActive = pathname === item.path;
+              const isActive = item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
               const itemSegment = getSegmentConfig(item.path);
-              const imageSrc = TAB_IMAGES[item.name] || "/tab-dashboard.png";
-                return (
-                <Link 
-                  key={item.path} 
+
+              return (
+                <Link
+                  key={item.path}
                   href={item.path}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column' as const,
-                    alignItems: 'center',
-                    gap: '6px',
-                    textDecoration: 'none',
-                    width: '100%',
-                    cursor: 'pointer',
-                  }}
-                  className="top-nav-3d-button"
+                  className={`cenote-nav-card ${isActive ? "active" : ""}`}
                 >
-                  {/* The visual Card Image Wrapper */}
-                  <div style={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '16/9.5',
-                    borderRadius: '16px',
-                    overflow: 'hidden',
-                    background: 'transparent',
-                    border: `1px solid ${isActive ? itemSegment.color : 'transparent'}`,
-                    boxShadow: isActive ? `0 0 20px ${itemSegment.color}44` : 'none',
-                  }} className="top-nav-3d-card-wrapper">
-                    {/* Background 3D glass button image */}
-                    <img 
-                      src={imageSrc} 
-                      alt={item.name}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        filter: isActive ? 'none' : 'grayscale(45%) opacity(55%) brightness(0.85)',
-                        transition: 'all 0.3s ease',
-                      }}
-                      className="top-nav-3d-img"
-                    />
-                    
-                    {/* Cotizaciones notification badge overlay */}
-                    {item.name === "Cotizaciones" && pendingFreightCount > 0 && (
-                      <span style={{ 
-                        position: 'absolute',
-                        top: '8px',
-                        right: '8px',
-                        background: '#ff9f43', 
-                        color: '#ffffff', 
-                        fontSize: '0.7rem', 
-                        fontWeight: 800, 
-                        padding: '2px 6px', 
-                        borderRadius: '10px', 
-                        lineHeight: '1',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxShadow: '0 2px 8px rgba(255, 159, 67, 0.4)'
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '8px' }}>
+                    <span
+                      className="cenote-nav-icon-circle"
+                      style={{ color: isActive ? "#A5BF92" : itemSegment.color }}
+                    >
+                      {item.icon}
+                    </span>
+
+                    {item.name === "Cotizaciones" && pendingFreightCount > 0 ? (
+                      <span style={{
+                        background: '#DAC8B0',
+                        color: '#121E1C',
+                        fontFamily: 'var(--font-display)',
+                        fontSize: '0.68rem',
+                        fontWeight: 700,
+                        padding: '2px 7px',
+                        borderRadius: '999px',
+                        lineHeight: '1.1',
                       }}>
                         {pendingFreightCount}
                       </span>
+                    ) : (
+                      <span
+                        className="chukum-micro-label"
+                        style={{
+                          fontSize: '0.58rem',
+                          color: isActive ? 'rgba(242, 237, 228, 0.72)' : 'var(--text-muted)',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {itemSegment.tag}
+                      </span>
                     )}
                   </div>
-                  
-                  {/* Text label rendered EXTERNALLY below the card */}
+
                   <span style={{
-                    fontSize: '0.75rem',
-                    fontWeight: isActive ? 800 : 600,
-                    color: isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.65)',
-                    textAlign: 'center',
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '0.88rem',
+                    fontWeight: isActive ? 700 : 600,
+                    color: isActive ? '#F4F0E7' : 'var(--text-secondary)',
                     width: '100%',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    transition: 'all 0.2s ease',
-                    marginTop: '2px'
                   }}>
                     {item.name}
                   </span>

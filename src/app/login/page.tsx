@@ -30,7 +30,6 @@ export default function LoginPage() {
         throw new Error(data.error || "Error al iniciar sesión");
       }
 
-      // Redirigir al dashboard principal
       router.push("/");
       router.refresh();
     } catch (err: any) {
@@ -42,13 +41,43 @@ export default function LoginPage() {
 
   return (
     <div style={containerStyle}>
+      {/* Subtle Chukum Texture Plane */}
+      <div
+        style={{
+          position: "fixed",
+          inset: "-40px",
+          backgroundImage: "url('/bg-chukum.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          filter: "blur(26px) saturate(0.45)",
+          opacity: 0.11,
+          pointerEvents: "none",
+        }}
+      />
+
       <div className="animate-fade-in" style={cardStyle}>
-        
         {/* Logo Section */}
         <div style={logoContainerStyle}>
-          <img src="/logo.png" alt="Logo IkalChukum" style={{ width: '80px', height: '80px', objectFit: 'contain', marginBottom: '16px' }} />
-          <h1 style={titleStyle}>IkalChukum</h1>
-          <p style={subtitleStyle}>Sistema CRM-ERP Modular</p>
+          <img
+            src="/logo.png"
+            alt="Logo IkalChukum"
+            style={{ width: "74px", height: "74px", objectFit: "contain", marginBottom: "14px" }}
+          />
+          <span
+            style={{
+              fontFamily: "'Jura', sans-serif",
+              fontSize: "0.68rem",
+              fontWeight: 700,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "#A5BF92",
+              marginBottom: "6px",
+            }}
+          >
+            PLATAFORMA DE OPERACIONES • MÉXICO & EE.UU.
+          </span>
+          <h1 style={titleStyle}>IKAL CHUKUM</h1>
+          <p style={subtitleStyle}>Sistema Integral CRM-ERP • Acabados Naturales</p>
         </div>
 
         {error && (
@@ -59,7 +88,9 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} style={formStyle}>
           <div style={inputGroupStyle}>
-            <label htmlFor="email" style={labelStyle}>Correo Electrónico</label>
+            <label htmlFor="email" style={labelStyle}>
+              CORREO ELECTRÓNICO
+            </label>
             <input
               id="email"
               type="email"
@@ -73,7 +104,9 @@ export default function LoginPage() {
           </div>
 
           <div style={inputGroupStyle}>
-            <label htmlFor="password" style={labelStyle}>Contraseña</label>
+            <label htmlFor="password" style={labelStyle}>
+              CONTRASEÑA
+            </label>
             <input
               id="password"
               type="password"
@@ -95,23 +128,28 @@ export default function LoginPage() {
           </button>
         </form>
 
+        {/* Iconic 4-Tone Chukum Material Signature Bar */}
+        <div style={swatchStripStyle} aria-hidden="true">
+          <span style={{ ...swatchChipStyle, background: "#DAC8B0" }} />
+          <span style={{ ...swatchChipStyle, background: "#D6D1B8" }} />
+          <span style={{ ...swatchChipStyle, background: "#CED6D1" }} />
+          <span style={{ ...swatchChipStyle, background: "#1B4E4C" }} />
+        </div>
+
         <div style={footerStyle}>
-          <span>Acceso restringido a personal autorizado.</span>
+          <span>Acceso restringido a personal autorizado • ikalchukum.com</span>
         </div>
       </div>
-
-      {/* Google Font link */}
-      <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     </div>
   );
 }
 
-// CSS-in-JS styles to maintain strict premium styling without Tailwind dependencies
 const containerStyle: React.CSSProperties = {
-  backgroundColor: "#080b11",
+  backgroundColor: "#0E1B19",
   backgroundImage: `
-    radial-gradient(at 0% 0%, rgba(29, 128, 136, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(164, 189, 145, 0.04) 0px, transparent 50%)
+    radial-gradient(ellipse at 15% 10%, rgba(24, 71, 69, 0.55) 0px, transparent 52%),
+    radial-gradient(ellipse at 85% 90%, rgba(165, 191, 146, 0.12) 0px, transparent 48%),
+    radial-gradient(ellipse at 50% 100%, rgba(218, 200, 176, 0.08) 0px, transparent 50%)
   `,
   minHeight: "100vh",
   display: "flex",
@@ -119,127 +157,132 @@ const containerStyle: React.CSSProperties = {
   justifyContent: "center",
   fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   padding: "20px",
-  color: "#f3f4f6",
+  color: "#F2EDE4",
+  position: "relative",
+  overflow: "hidden",
 };
 
 const cardStyle: React.CSSProperties = {
-  background: "rgba(18, 24, 38, 0.45)",
-  backdropFilter: "blur(20px)",
-  WebkitBackdropFilter: "blur(20px)",
-  border: "1px solid rgba(255, 255, 255, 0.06)",
-  borderRadius: "24px",
+  position: "relative",
+  zIndex: 2,
+  background: "linear-gradient(180deg, rgba(18, 33, 30, 0.92) 0%, rgba(13, 25, 23, 0.96) 100%)",
+  backdropFilter: "blur(22px)",
+  WebkitBackdropFilter: "blur(22px)",
+  border: "1px solid rgba(236, 232, 221, 0.14)",
+  borderRadius: "28px",
   width: "100%",
-  maxWidth: "420px",
-  padding: "40px",
-  boxShadow: "0 20px 40px -15px rgba(0,0,0,0.5), 0 0 30px rgba(29, 128, 136, 0.05)",
+  maxWidth: "430px",
+  padding: "40px 36px 32px 36px",
+  boxShadow: "0 28px 60px -18px rgba(4, 10, 9, 0.78), inset 0 1px 0 rgba(242, 237, 228, 0.08)",
 };
 
 const logoContainerStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
   alignItems: "center",
-  marginBottom: "32px",
+  marginBottom: "28px",
   textAlign: "center",
 };
 
-const logoStyle: React.CSSProperties = {
-  width: "56px",
-  height: "56px",
-  borderRadius: "16px",
-  background: "linear-gradient(135deg, #1d8088 0%, #a4bd91 100%)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  fontWeight: 800,
-  fontSize: "1.6rem",
-  color: "#080b11",
-  boxShadow: "0 6px 20px rgba(29, 128, 136, 0.3)",
-  marginBottom: "16px",
-};
-
 const titleStyle: React.CSSProperties = {
-  fontSize: "1.8rem",
-  fontWeight: 800,
-  letterSpacing: "-0.5px",
-  background: "linear-gradient(135deg, #ffffff 0%, #a4bd91 100%)",
+  fontFamily: "'Jura', sans-serif",
+  fontSize: "1.95rem",
+  fontWeight: 700,
+  letterSpacing: "0.1em",
+  background: "linear-gradient(135deg, #F4F0E7 0%, #A5BF92 100%)",
   WebkitBackgroundClip: "text",
   WebkitTextFillColor: "transparent",
   marginBottom: "4px",
 };
 
 const subtitleStyle: React.CSSProperties = {
-  color: "#9ca3af",
-  fontSize: "0.9rem",
+  color: "#B0BEB8",
+  fontSize: "0.86rem",
   fontWeight: 500,
 };
 
 const errorContainerStyle: React.CSSProperties = {
-  backgroundColor: "rgba(239, 68, 68, 0.1)",
-  border: "1px solid rgba(239, 68, 68, 0.2)",
-  borderRadius: "12px",
-  color: "#ef4444",
+  backgroundColor: "rgba(224, 108, 95, 0.12)",
+  border: "1px solid rgba(224, 108, 95, 0.30)",
+  borderRadius: "14px",
+  color: "#F29C91",
   padding: "12px 16px",
-  marginBottom: "24px",
+  marginBottom: "20px",
   fontWeight: 500,
 };
 
 const formStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: "20px",
+  gap: "18px",
 };
 
 const inputGroupStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: "8px",
+  gap: "7px",
 };
 
 const labelStyle: React.CSSProperties = {
-  color: "#9ca3af",
-  fontSize: "0.85rem",
-  fontWeight: 600,
-  letterSpacing: "0.2px",
+  fontFamily: "'Jura', sans-serif",
+  color: "#B0BEB8",
+  fontSize: "0.72rem",
+  fontWeight: 700,
+  letterSpacing: "0.14em",
 };
 
 const inputStyle: React.CSSProperties = {
-  backgroundColor: "rgba(8, 11, 17, 0.5)",
-  border: "1px solid rgba(255, 255, 255, 0.08)",
-  borderRadius: "12px",
-  color: "#ffffff",
-  padding: "12px 16px",
-  fontSize: "0.95rem",
+  backgroundColor: "rgba(9, 18, 16, 0.72)",
+  border: "1px solid rgba(236, 232, 221, 0.14)",
+  borderRadius: "14px",
+  color: "#F2EDE4",
+  padding: "13px 16px",
+  fontSize: "0.94rem",
   outline: "none",
   transition: "all 0.2s ease",
   width: "100%",
 };
 
-// CSS transitions are handled globally in globals.css, focus styles inline:
 const buttonStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #1d8088 0%, #156066 100%)",
-  color: "#ffffff",
-  border: "none",
-  borderRadius: "12px",
-  padding: "14px",
-  fontSize: "0.95rem",
+  background: "linear-gradient(135deg, #A9C396 0%, #96B383 100%)",
+  color: "#0E1B19",
+  border: "1px solid rgba(255, 255, 255, 0.25)",
+  borderRadius: "999px",
+  padding: "14px 24px",
+  fontFamily: "'Jura', sans-serif",
+  fontSize: "0.98rem",
   fontWeight: 700,
+  letterSpacing: "0.04em",
   cursor: "pointer",
-  boxShadow: "0 4px 14px rgba(29, 128, 136, 0.25)",
-  marginTop: "10px",
+  boxShadow: "0 10px 28px rgba(165, 191, 146, 0.28)",
+  marginTop: "8px",
   transition: "all 0.25s ease",
 };
 
 const buttonDisabledStyle: React.CSSProperties = {
   ...buttonStyle,
-  background: "rgba(29, 128, 136, 0.4)",
-  color: "rgba(255, 255, 255, 0.5)",
+  background: "rgba(165, 191, 146, 0.35)",
+  color: "rgba(14, 27, 25, 0.65)",
   cursor: "not-allowed",
   boxShadow: "none",
 };
 
+const swatchStripStyle: React.CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "repeat(4, 1fr)",
+  gap: "8px",
+  marginTop: "26px",
+};
+
+const swatchChipStyle: React.CSSProperties = {
+  height: "6px",
+  borderRadius: "999px",
+  opacity: 0.9,
+};
+
 const footerStyle: React.CSSProperties = {
   textAlign: "center",
-  color: "#6b7280",
-  fontSize: "0.75rem",
-  marginTop: "24px",
+  color: "#798B85",
+  fontSize: "0.74rem",
+  marginTop: "14px",
 };
