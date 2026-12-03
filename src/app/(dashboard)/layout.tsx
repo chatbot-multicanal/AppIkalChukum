@@ -331,11 +331,8 @@ export default function DashboardLayout({
             }}
           />
           <div style={{ textAlign: 'center', width: '100%', borderTop: '1px solid rgba(236, 232, 221, 0.08)', paddingTop: '8px' }}>
-            <div className="chukum-micro-label" style={{ fontSize: '0.62rem', color: '#A5BF92' }}>
-              KIT OFICIAL • 60 KG + 20 L
-            </div>
-            <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-              Proporción 15 L + 5 L
+            <div className="chukum-micro-label" style={{ fontSize: '0.72rem', color: '#A5BF92' }}>
+              Kit Ikal Chukum
             </div>
           </div>
         </div>
