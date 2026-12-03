@@ -161,15 +161,15 @@ body::before {
 
 .nav-link:hover {
   color: var(--chukum-cream);
-  background-color: rgba(242, 237, 228, 0.05);
-  border-color: rgba(242, 237, 228, 0.12);
+  background-color: rgba(var(--nav-rgb, 165, 191, 146), 0.12);
+  border-color: rgba(var(--nav-rgb, 165, 191, 146), 0.34);
 }
 
 .nav-link.active {
-  color: var(--chukum-cream);
-  background: linear-gradient(135deg, #184745 0%, #133937 100%);
-  border-color: rgba(165, 191, 146, 0.38);
-  box-shadow: 0 8px 22px rgba(9, 25, 24, 0.55), inset 0 1px 0 rgba(242, 237, 228, 0.12);
+  color: #FFFFFF;
+  background: linear-gradient(135deg, rgba(var(--nav-rgb, 165, 191, 146), 0.24) 0%, rgba(var(--nav-rgb, 165, 191, 146), 0.09) 100%);
+  border-color: rgba(var(--nav-rgb, 165, 191, 146), 0.58);
+  box-shadow: 0 8px 22px -6px rgba(var(--nav-rgb, 165, 191, 146), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .nav-link svg {
@@ -375,43 +375,118 @@ body::before {
   padding: 13px 15px;
   border-radius: 16px;
   text-decoration: none;
-  background: rgba(17, 30, 28, 0.85);
-  border: 1px solid rgba(236, 232, 221, 0.08);
-  color: var(--text-secondary);
+  background: linear-gradient(145deg, rgba(var(--nav-rgb, 165, 191, 146), 0.15) 0%, rgba(14, 24, 22, 0.90) 82%);
+  border: 1px solid rgba(var(--nav-rgb, 165, 191, 146), 0.28);
+  color: var(--chukum-cream);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--nav-rgb, 165, 191, 146), 0.34),
+    0 6px 16px -10px rgba(var(--nav-rgb, 165, 191, 146), 0.35);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   min-height: 76px;
+  overflow: hidden;
+}
+
+.cenote-nav-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--nav-accent, #A5BF92), transparent);
+  opacity: 0.55;
+  transition: opacity 0.25s ease, left 0.25s ease, right 0.25s ease;
 }
 
 .cenote-nav-card:hover {
-  background: rgba(24, 52, 48, 0.72);
-  border-color: rgba(165, 191, 146, 0.32);
-  color: var(--chukum-cream);
-  transform: translateY(-2px);
+  background: linear-gradient(145deg, rgba(var(--nav-rgb, 165, 191, 146), 0.28) 0%, rgba(15, 27, 25, 0.92) 88%);
+  border-color: rgba(var(--nav-rgb, 165, 191, 146), 0.62);
+  color: #FFFFFF;
+  transform: translateY(-3px);
+  box-shadow:
+    0 12px 24px -8px rgba(var(--nav-rgb, 165, 191, 146), 0.42),
+    inset 0 1px 0 rgba(var(--nav-rgb, 165, 191, 146), 0.55);
+}
+
+.cenote-nav-card:hover::before {
+  opacity: 0.95;
+  left: 8%;
+  right: 8%;
 }
 
 .cenote-nav-card.active {
-  background: linear-gradient(135deg, #1B4E4C 0%, #143D3B 100%);
-  border-color: rgba(165, 191, 146, 0.48);
-  color: #F4F0E7;
-  box-shadow: 0 10px 24px -6px rgba(10, 32, 30, 0.75), inset 0 1px 0 rgba(242, 237, 228, 0.16);
+  background: linear-gradient(135deg, rgba(var(--nav-rgb, 165, 191, 146), 0.38) 0%, rgba(var(--nav-rgb, 165, 191, 146), 0.16) 100%);
+  border-color: rgba(var(--nav-rgb, 165, 191, 146), 0.88);
+  color: #FFFFFF;
+  box-shadow:
+    0 12px 28px -6px rgba(var(--nav-rgb, 165, 191, 146), 0.52),
+    0 0 0 1px rgba(var(--nav-rgb, 165, 191, 146), 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.cenote-nav-card.active::before {
+  opacity: 1;
+  left: 6%;
+  right: 6%;
+  height: 2.5px;
 }
 
 .cenote-nav-icon-circle {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(242, 237, 228, 0.07);
-  border: 1px solid rgba(242, 237, 228, 0.12);
+  background: rgba(var(--nav-rgb, 165, 191, 146), 0.18);
+  border: 1px solid rgba(var(--nav-rgb, 165, 191, 146), 0.42);
+  color: var(--nav-accent, #A5BF92);
+  box-shadow: 0 0 12px -2px rgba(var(--nav-rgb, 165, 191, 146), 0.35);
   transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.cenote-nav-card:hover .cenote-nav-icon-circle {
+  background: rgba(var(--nav-rgb, 165, 191, 146), 0.28);
+  border-color: rgba(var(--nav-rgb, 165, 191, 146), 0.72);
+  transform: scale(1.06);
 }
 
 .cenote-nav-card.active .cenote-nav-icon-circle {
-  background: rgba(165, 191, 146, 0.22);
-  border-color: rgba(165, 191, 146, 0.45);
-  color: var(--primary-sage) !important;
+  background: var(--nav-accent, #A5BF92);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #0B1614 !important;
+  box-shadow: 0 0 16px rgba(var(--nav-rgb, 165, 191, 146), 0.65);
+}
+
+.cenote-nav-tag {
+  color: rgba(var(--nav-rgb, 165, 191, 146), 0.88);
+  opacity: 0.92;
+  transition: color 0.25s ease;
+}
+
+.cenote-nav-card.active .cenote-nav-tag {
+  color: #FFFFFF;
+  opacity: 0.95;
+}
+
+.cenote-nav-title {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ECE7DC;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.cenote-nav-card:hover .cenote-nav-title,
+.cenote-nav-card.active .cenote-nav-title {
+  color: #FFFFFF;
+  font-weight: 700;
 }
 
 /* ==========================================================================

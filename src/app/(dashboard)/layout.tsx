@@ -6,16 +6,16 @@ import Link from "next/link";
 import "../globals.css";
 import { getPendingFreightCountAction } from "@/app/(dashboard)/cotizaciones/actions";
 
-const SEGMENTS: Record<string, { color: string; bg: string; tag: string }> = {
-  "/": { color: "#A5BF92", bg: "#0E1B19", tag: "GENERAL" },             // Dashboard (Cenote & Salvia)
-  "/clientes": { color: "#A5BF92", bg: "#101D1A", tag: "CRM" },         // Clientes (Salvia)
-  "/cotizaciones": { color: "#DAC8B0", bg: "#131C19", tag: "VENTAS" },  // Cotizaciones (Chukum Natural)
-  "/pedidos": { color: "#6EB3AD", bg: "#0D1A1A", tag: "DESPACHO" },     // Pedidos (Cenote Turquesa)
-  "/inventario": { color: "#9AB88A", bg: "#0F1C18", tag: "ALMACÉN" },   // Inventario (Jade Salvia)
-  "/comisiones": { color: "#D6C49A", bg: "#141C18", tag: "EQUIPO" },    // Comisiones (Caliza Dorada)
-  "/finanzas": { color: "#7CC0A3", bg: "#0E1C19", tag: "TESORERÍA" },   // Finanzas (Esmeralda Cenote)
-  "/sofia": { color: "#7ED4CD", bg: "#0C1B1A", tag: "WHATSAPP IA" },    // Sofía IA (Turquesa Cenote)
-  "/respaldos": { color: "#B8C4BE", bg: "#101B19", tag: "SISTEMA" }     // Respaldos (Niebla Mineral)
+const SEGMENTS: Record<string, { color: string; rgb: string; bg: string; tag: string }> = {
+  "/": { color: "#6EE7B7", rgb: "110, 231, 183", bg: "#0E1B19", tag: "GENERAL" },             // Dashboard (Verde Jade)
+  "/clientes": { color: "#F4A29E", rgb: "244, 162, 158", bg: "#12191A", tag: "CRM" },         // Clientes (Palo de Rosa)
+  "/cotizaciones": { color: "#F5C26B", rgb: "245, 194, 107", bg: "#131C19", tag: "VENTAS" },  // Cotizaciones (Amarillo Hacienda)
+  "/pedidos": { color: "#38BDF8", rgb: "56, 189, 248", bg: "#0D1A1C", tag: "DESPACHO" },      // Pedidos (Azul Maya)
+  "/inventario": { color: "#A5DF72", rgb: "165, 223, 114", bg: "#0F1C18", tag: "ALMACÉN" },   // Inventario (Salvia Botánica)
+  "/comisiones": { color: "#FB923C", rgb: "251, 146, 60", bg: "#141B18", tag: "EQUIPO" },     // Comisiones (Pixoy Terracota)
+  "/finanzas": { color: "#34D399", rgb: "52, 211, 153", bg: "#0E1C19", tag: "TESORERÍA" },    // Finanzas (Esmeralda)
+  "/sofia": { color: "#C084FC", rgb: "192, 132, 252", bg: "#10191C", tag: "WHATSAPP IA" },    // Sofía IA (Amatista IA)
+  "/respaldos": { color: "#818CF8", rgb: "129, 140, 248", bg: "#0F191C", tag: "SISTEMA" }     // Respaldos (Índigo Mineral)
 };
 
 const getSegmentConfig = (path: string) => {
@@ -269,13 +269,17 @@ export default function DashboardLayout({
                 href={item.path}
                 className={`nav-link ${isActive ? "active" : ""}`}
                 onClick={() => setIsSidebarOpen(false)}
+                style={{
+                  "--nav-accent": itemSegment.color,
+                  "--nav-rgb": itemSegment.rgb,
+                } as React.CSSProperties}
               >
                 <span
                   style={{
-                    color: isActive ? "#A5BF92" : itemSegment.color,
+                    color: itemSegment.color,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    opacity: isActive ? 1 : 0.72,
+                    opacity: isActive ? 1 : 0.85,
                     transition: 'all 0.25s ease'
                   }}
                   className="nav-icon-wrapper"
@@ -286,17 +290,18 @@ export default function DashboardLayout({
                   <span>{item.name}</span>
                   {item.name === "Cotizaciones" && pendingFreightCount > 0 && (
                     <span style={{
-                      background: '#DAC8B0',
+                      background: '#F5C26B',
                       color: '#121E1C',
                       fontFamily: 'var(--font-display)',
                       fontSize: '0.7rem',
-                      fontWeight: 700,
+                      fontWeight: 800,
                       padding: '2px 8px',
                       borderRadius: '999px',
                       lineHeight: '1.1',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
+                      boxShadow: '0 0 10px rgba(245, 194, 107, 0.45)',
                     }}>
                       {pendingFreightCount}
                     </span>
@@ -393,34 +398,35 @@ export default function DashboardLayout({
                   key={item.path}
                   href={item.path}
                   className={`cenote-nav-card ${isActive ? "active" : ""}`}
+                  style={{
+                    "--nav-accent": itemSegment.color,
+                    "--nav-rgb": itemSegment.rgb,
+                  } as React.CSSProperties}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '8px' }}>
-                    <span
-                      className="cenote-nav-icon-circle"
-                      style={{ color: isActive ? "#A5BF92" : itemSegment.color }}
-                    >
+                    <span className="cenote-nav-icon-circle">
                       {item.icon}
                     </span>
 
                     {item.name === "Cotizaciones" && pendingFreightCount > 0 ? (
                       <span style={{
-                        background: '#DAC8B0',
+                        background: '#F5C26B',
                         color: '#121E1C',
                         fontFamily: 'var(--font-display)',
                         fontSize: '0.68rem',
-                        fontWeight: 700,
-                        padding: '2px 7px',
+                        fontWeight: 800,
+                        padding: '2px 8px',
                         borderRadius: '999px',
                         lineHeight: '1.1',
+                        boxShadow: '0 0 12px rgba(245, 194, 107, 0.5)',
                       }}>
                         {pendingFreightCount}
                       </span>
                     ) : (
                       <span
-                        className="chukum-micro-label"
+                        className="chukum-micro-label cenote-nav-tag"
                         style={{
                           fontSize: '0.58rem',
-                          color: isActive ? 'rgba(242, 237, 228, 0.72)' : 'var(--text-muted)',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -431,16 +437,7 @@ export default function DashboardLayout({
                     )}
                   </div>
 
-                  <span style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: '0.88rem',
-                    fontWeight: isActive ? 700 : 600,
-                    color: isActive ? '#F4F0E7' : 'var(--text-secondary)',
-                    width: '100%',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}>
+                  <span className="cenote-nav-title">
                     {item.name}
                   </span>
                 </Link>
