@@ -242,4 +242,27 @@ model FinanceRecord {
   user         User       @relation(fields: [userId], references: [id])
 }
 
+model WebAnalyticsEvent {
+  id          String   @id @default(cuid())
+  visitorId   String
+  sessionId   String
+  eventType   String   // page_view, color_select, gallery_project_open, whatsapp_click, app_click, form_submit, region_switch, calculator_estimate
+  page        String   @default("home")
+  region      String   @default("mx")
+  device      String   @default("desktop") // mobile, tablet, desktop
+  country     String?
+  city        String?
+  referrer    String?
+  utmSource   String?
+  utmCampaign String?
+  target      String?
+  metadata    String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([eventType, createdAt])
+  @@index([visitorId, createdAt])
+}
+
+
 

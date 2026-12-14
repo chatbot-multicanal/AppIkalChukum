@@ -58,6 +58,12 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(dashboardUrl);
   }
 
+  // Solo ADMIN puede acceder a /estadisticas
+  if (pathname.startsWith("/estadisticas") && userRole !== "ADMIN") {
+    const dashboardUrl = new URL("/", request.url);
+    return NextResponse.redirect(dashboardUrl);
+  }
+
   return NextResponse.next();
 }
 

@@ -14,6 +14,7 @@ const SEGMENTS: Record<string, { color: string; rgb: string; bg: string; tag: st
   "/inventario": { color: "#A5DF72", rgb: "165, 223, 114", bg: "#0F1C18", tag: "ALMACÉN" },   // Inventario (Salvia Botánica)
   "/comisiones": { color: "#FB923C", rgb: "251, 146, 60", bg: "#141B18", tag: "EQUIPO" },     // Comisiones (Pixoy Terracota)
   "/finanzas": { color: "#34D399", rgb: "52, 211, 153", bg: "#0E1C19", tag: "TESORERÍA" },    // Finanzas (Esmeralda)
+  "/estadisticas": { color: "#2DD4BF", rgb: "45, 212, 191", bg: "#0D1B1C", tag: "WEB ANALYTICS" }, // Estadísticas Web (Turquesa Cenote)
   "/sofia": { color: "#C084FC", rgb: "192, 132, 252", bg: "#10191C", tag: "WHATSAPP IA" },    // Sofía IA (Amatista IA)
   "/respaldos": { color: "#818CF8", rgb: "129, 140, 248", bg: "#0F191C", tag: "SISTEMA" }     // Respaldos (Índigo Mineral)
 };
@@ -25,6 +26,7 @@ const getSegmentConfig = (path: string) => {
   if (path.startsWith("/inventario")) return SEGMENTS["/inventario"];
   if (path.startsWith("/comisiones")) return SEGMENTS["/comisiones"];
   if (path.startsWith("/finanzas")) return SEGMENTS["/finanzas"];
+  if (path.startsWith("/estadisticas")) return SEGMENTS["/estadisticas"];
   if (path.startsWith("/sofia")) return SEGMENTS["/sofia"];
   if (path.startsWith("/respaldos")) return SEGMENTS["/respaldos"];
   return SEGMENTS["/"];
@@ -141,6 +143,13 @@ export default function DashboardLayout({
       )
     },
     {
+      name: "Estadísticas",
+      path: "/estadisticas",
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+      )
+    },
+    {
       name: "Sofía IA",
       path: "/sofia",
       icon: (
@@ -158,7 +167,7 @@ export default function DashboardLayout({
     if (userRole === "BODEGA") {
       return ["Dashboard", "Pedidos", "Inventario", "Cotizaciones"].includes(item.name);
     }
-    if (item.name === "Respaldos" || item.name === "Finanzas") {
+    if (item.name === "Respaldos" || item.name === "Finanzas" || item.name === "Estadísticas") {
       return userRole === "ADMIN";
     }
     return true;
