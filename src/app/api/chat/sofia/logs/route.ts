@@ -337,8 +337,48 @@ export async function POST(request: Request) {
       });
     }
 
-    // Si la interfaz solicita resetear el QR de WhatsApp directamente desde el servidor
+    // Si la interfaz solicita resetear el QR de WhatsApp
     if (body.action === "REQUEST_RESET") {
+      try {
+        const existing = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
+        if (existing?.value) {
+          const parsed = JSON.parse(existing.value);
+          const ageMs = parsed.updatedAt ? Date.now() - new Date(parsed.updatedAt).getTime() : 999999;
+          if (parsed.mode === "local" && ageMs < 45000) {
+            parsed.pendingReset = true;
+            parsed.connected = false;
+            parsed.qr = null;
+            parsed.pairingCode = null;
+            parsed.pendingPairPhone = null;
+            await db.systemSetting.update({
+              where: { key: "WA_BOT_STATUS" },
+              data: { value: JSON.stringify(parsed) },
+            });
+            // Esperar brevemente a que el motor local regenere el QR
+            for (let i = 0; i < 6; i++) {
+              await new Promise((r) => setTimeout(r, 1000));
+              const check = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
+              if (check?.value) {
+                const updated = JSON.parse(check.value);
+                if (!updated.pendingReset && updated.qr) {
+                  return NextResponse.json({
+                    success: true,
+                    message: "Nuevo código QR generado",
+                    waStatus: updated,
+                  });
+                }
+              }
+            }
+            const latest = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
+            return NextResponse.json({
+              success: true,
+              message: "Reinicio enviado al bot local. En unos segundos aparecerá el nuevo QR.",
+              waStatus: latest?.value ? JSON.parse(latest.value) : parsed,
+            });
+          }
+        }
+      } catch {}
+
       const waStatus = await resetCloudWhatsAppSession();
       return NextResponse.json({
         success: true,
@@ -356,6 +396,45 @@ export async function POST(request: Request) {
           { status: 400 }
         );
       }
+
+      // Si el motor local está activo, delegarle la generación del código de 8 dígitos para evitar conflictos
+      try {
+        const existing = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
+        if (existing?.value) {
+          const parsed = JSON.parse(existing.value);
+          const ageMs = parsed.updatedAt ? Date.now() - new Date(parsed.updatedAt).getTime() : 999999;
+          if (parsed.mode === "local" && ageMs < 45000) {
+            parsed.pendingPairPhone = rawPhone;
+            parsed.pairingCode = null;
+            await db.systemSetting.update({
+              where: { key: "WA_BOT_STATUS" },
+              data: { value: JSON.stringify(parsed) },
+            });
+
+            // Esperar hasta 7 segundos a que el servicio local responda con el código de 8 dígitos
+            for (let i = 0; i < 7; i++) {
+              await new Promise((r) => setTimeout(r, 1000));
+              const check = await db.systemSetting.findUnique({ where: { key: "WA_BOT_STATUS" } });
+              if (check?.value) {
+                const updated = JSON.parse(check.value);
+                if (updated.pairingCode) {
+                  return NextResponse.json({
+                    success: true,
+                    pairingCode: updated.pairingCode,
+                    waStatus: updated,
+                    message: "Código de 8 dígitos generado con éxito",
+                  });
+                }
+              }
+            }
+
+            return NextResponse.json(
+              { error: "El bot está preparando la conexión de WhatsApp, intenta tocar el botón de nuevo en 3 segundos." },
+              { status: 503 }
+            );
+          }
+        }
+      } catch {}
 
       const { pairingCode, waStatus } = await requestCloudPairingCode(rawPhone);
       return NextResponse.json({
